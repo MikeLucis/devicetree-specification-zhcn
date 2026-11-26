@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>设备节点要求 &#8212; Devicetree 规范 0.4 中文版</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
+    <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="_static/zh-layout.css?v=a2db6251" />
+    <script src="_static/documentation_options.js?v=f9078f17"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/translations.js?v=540d3cec"></script>
+    <link rel="icon" href="_static/devicetree-favicon.png"/>
+    <link rel="search" title="搜索" href="search.html" />
+    <link rel="next" title="4. 设备绑定" href="chapter4-device-bindings.html" />
+    <link rel="prev" title="2. 设备树" href="chapter2-devicetree-basics.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="device-node-requirements">
+<span id="chapter-device-node-requirements"></span><h1><span class="section-number">3. </span>设备节点要求<a class="headerlink" href="#device-node-requirements" title="链接到此标题。">¶</a></h1>
+<section id="base-device-node-types">
+<h2><span class="section-number">3.1. </span>基础设备节点类型<a class="headerlink" href="#base-device-node-types" title="链接到此标题。">¶</a></h2>
+<p>以下章节规定了符合 DTSpec 标准的设备树中所需的基集设备节点的要求。</p>
+<p>所有设备树都应包含一个根节点，且所有设备树的根节点上必须包含以下节点：</p>
+<ul class="simple">
+<li><p>一 <code class="docutils literal notranslate"><span class="pre">/cpus</span></code> 节点</p></li>
+<li><p>至少一个 <code class="docutils literal notranslate"><span class="pre">/memory</span></code> 节点</p></li>
+</ul>
+</section>
+<section id="root-node">
+<h2><span class="section-number">3.2. </span>根节点<a class="headerlink" href="#root-node" title="链接到此标题。">¶</a></h2>
+<p>设备树有一个根节点，所有其他设备节点都是其后代。到达根节点的完整路径为<code class="docutils literal notranslate"><span class="pre">/</span></code>。</p>
+<table class="docutils align-default" id="id7">
+<caption><span class="caption-text">根节点属性</span><a class="headerlink" href="#id7" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性名称</p></th>
+<th class="head"><p>使用说明</p></th>
+<th class="head"><p>值类型</p></th>
+<th class="head"><p>定义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">#address-cells</span></code></p></td>
+<td><p>R</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定数量 <code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code> 用于表示地址的单元 <code class="docutils literal notranslate"><span class="pre">reg</span></code> 位于根节点的子节点中。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">#size-cells</span></code></p></td>
+<td><p>R</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定用于表示根节点子节点中尺寸的<code class="docutils literal notranslate"><span class="pre">reg</span></code>属性中的<code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code>单元数量。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">model</span></code></p></td>
+<td><p>R</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;string&gt;</span></code></p></td>
+<td><p>指定一个字符串，用于唯一标识系统主板型号。推荐格式为“制造商，型号编号”。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">compatible</span></code></p></td>
+<td><p>R</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;stringlist&gt;</span></code></p></td>
+<td><p>指定与此平台兼容的平台架构列表。操作系统可以使用此属性来选择特定于平台的代码。建议的属性值格式为：</p>
+<p><code class="docutils literal notranslate"><span class="pre">&quot;manufacturer,model&quot;</span></code></p>
+<p>例如：</p>
+<p><code class="docutils literal notranslate"><span class="pre">compatible</span> <span class="pre">=</span> <span class="pre">&quot;fsl,mpc8572ds&quot;</span></code></p>
+</td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">serial-number</span></code></p></td>
+<td><p>O</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;string&gt;</span></code></p></td>
+<td><p>指定表示设备序列号的字符串。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">chassis-type</span></code></p></td>
+<td><p>OR</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;string&gt;</span></code></p></td>
+<td><p>指定用于标识系统外形规格的字符串。该属性值可以是以下之一：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;desktop&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;laptop&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;convertible&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;server&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;all-in-one&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;tablet&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;handheld&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;handset&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;watch&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;embedded&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;television&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;spectacles&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;headset&quot;</span></code></p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td colspan="4"><p>使用说明：R=必需，O=可选，OR=可选但推荐，SD=参见定义</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>所有其他标准属性（<a class="reference internal" href="chapter2-devicetree-basics.html#sect-standard-properties"><span class="std std-numref">节 2.3</span></a>）都是允许的，但属于可选。</p>
+</div>
+</section>
+<section id="aliases-node">
+<h2><span class="section-number">3.3. </span>/别名节点<a class="headerlink" href="#aliases-node" title="链接到此标题。">¶</a></h2>
+<p>设备树可能包含一个别名节点（<code class="docutils literal notranslate"><span class="pre">/aliases</span></code>），该节点定义了一个或多个别名属性。别名节点应位于设备树的根节点位置，其节点名称为<code class="docutils literal notranslate"><span class="pre">/aliases</span></code>。</p>
+<p><code class="docutils literal notranslate"><span class="pre">/aliases</span></code>节点的每个属性都定义了一个别名。属性名称指定了该别名，属性值则指定了设备树中节点的完整路径。例如，属性 serial0 = <code class="docutils literal notranslate"><span class="pre">&quot;/simple-bus&#64;fe000000/serial&#64;llc500&quot;</span></code>定义了别名 <code class="docutils literal notranslate"><span class="pre">serial0</span></code>。</p>
+<p>别名应为由以下字符组成的1到31个字符的小写文本字符串。</p>
+<table class="docutils align-default" id="id8">
+<caption><span class="caption-text">别名名称的有效字符</span><a class="headerlink" href="#id8" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>字符</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>0-9</p></td>
+<td><p>数字</p></td>
+</tr>
+<tr class="row-odd"><td><p>a-z</p></td>
+<td><p>小写字母</p></td>
+</tr>
+<tr class="row-even"><td><p>-</p></td>
+<td><p>dash</p></td>
+</tr>
+</tbody>
+</table>
+<p>别名值是一个设备路径，以字符串形式编码。该值表示到节点的完整路径，但该路径不必指向叶节点。</p>
+<p>客户端程序可以使用别名属性名称来引用完整的设备路径，作为其字符串值的一部分或全部。当客户端程序将某个字符串视为设备路径时，应检测并使用该别名。</p>
+<p><strong>Example</strong></p>
+<div class="highlight-dts notranslate"><div class="highlight"><pre><span></span><span class="nc">aliases</span> <span class="p">{</span>
+    <span class="nf">serial0</span> <span class="o">=</span> <span class="s">"/simple-bus@fe000000/serial@llc500"</span><span class="p">;</span>
+    <span class="nf">ethernet0</span> <span class="o">=</span> <span class="s">"/simple-bus@fe000000/ethernet@31c000"</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>鉴于别名 <code class="docutils literal notranslate"><span class="pre">serial0</span></code>，客户端程序可以查看 <code class="docutils literal notranslate"><span class="pre">/aliases</span></code> 节点并确定该别名指的是设备路径 <code class="docutils literal notranslate"><span class="pre">/simple-bus&#64;fe000000/serial&#64;llc500</span></code>。</p>
+</section>
+<section id="memory-node">
+<h2><span class="section-number">3.4. </span>/memory node<a class="headerlink" href="#memory-node" title="链接到此标题。">¶</a></h2>
+<p>所有设备树都需要一个内存设备节点，该节点描述了系统的物理内存布局。如果系统拥有多个内存范围，则可以创建多个内存节点；或者可以在单个内存节点的<em>reg</em>属性中指定这些范围。</p>
+<p>节点名称中的<em>unit-name</em>组件（参见<a class="reference internal" href="chapter2-devicetree-basics.html#sect-node-names"><span class="std std-numref">节 2.2.1</span></a>）应为<code class="docutils literal notranslate"><span class="pre">memory</span></code>。</p>
+<p>客户端程序可以使用其选择的任何存储属性访问未被任何内存预留覆盖的内存（参见<a class="reference internal" href="chapter5-flattened-format.html#sect-fdt-memory-reservation-block"><span class="std std-numref">节 5.3</span></a>）。然而，在更改用于访问实际页面的存储属性之前，客户端程序必须执行架构和实现要求的操作，这可能包括将实际页面从缓存中清除。启动程序负责确保，在不采取与存储属性变更相关的任何操作的情况下，客户端程序能够安全地访问所有内存（包括被内存预留覆盖的内存），因为WIMG的值为0b001x。</p>
+<ul class="simple">
+<li><p>无需写入整个文件</p></li>
+<li><p>未禁用缓存</p></li>
+<li><p>内存一致性</p></li>
+<li><p>要求为无保护或具有保护状态</p></li>
+</ul>
+<p>如果支持 VLE 存储属性，则设置为 VLE=0。</p>
+<table class="docutils align-default" id="id9">
+<caption><span class="caption-text">/memory 节点属性</span><a class="headerlink" href="#id9" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性名称</p></th>
+<th class="head"><p>使用说明</p></th>
+<th class="head"><p>值类型</p></th>
+<th class="head"><p>定义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">device_type</span></code></p></td>
+<td><p>R</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;string&gt;</span></code></p></td>
+<td><p>值应为“内存”。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reg</span></code></p></td>
+<td><p>R</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;prop-encoded-array&gt;</span></code></p></td>
+<td><p>由任意数量的地址和大小对组成，这些对指定了内存范围的物理地址和大小。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">initial-mapped-area</span></code></p></td>
+<td><p>O</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;prop-encoded-array&gt;</span></code></p></td>
+<td><p>指定初始映射区域的地址和大小。</p>
+<p>它是一种由三元组（有效地址、物理地址、大小）组成的Prop-encoded-array。有效地址和物理地址都应为64位（<code class="docutils literal notranslate"><span class="pre">&lt;u64&gt;</span></code>值），而大小应为32位（<code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code>值）。</p>
+</td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">hotpluggable</span></code></p></td>
+<td><p>O</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;empty&gt;</span></code></p></td>
+<td><p>指定一个明确的提示给操作系统，表明该内存可能稍后会被移除。</p></td>
+</tr>
+<tr class="row-even"><td colspan="4"><p>使用说明：R=必需，O=可选，OR=可选但推荐，SD=参见定义</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>所有其他标准属性（<a class="reference internal" href="chapter2-devicetree-basics.html#sect-standard-properties"><span class="std std-numref">节 2.3</span></a>）都是允许的，但属于可选。</p>
+</div>
+<section id="memory-node-and-uefi">
+<h3><span class="section-number">3.4.1. </span>/memory 节点和 UEFI<a class="headerlink" href="#memory-node-and-uefi" title="链接到此标题。">¶</a></h3>
+<p>通过 <a class="reference internal" href="references.html#uefi" id="id1"><span>[UEFI]</span></a>启动时，系统内存映射是通过 <a class="reference internal" href="references.html#uefi" id="id2"><span>[UEFI]</span></a> § 7.2中定义的 GetMemoryMap() UEFI 启动时间服务获取的；如果存在该服务，操作系统必须忽略任何 <code class="docutils literal notranslate"><span class="pre">/memory</span></code>节点。</p>
+</section>
+<section id="memory-examples">
+<h3><span class="section-number">3.4.2. </span>/内存示例<a class="headerlink" href="#memory-examples" title="链接到此标题。">¶</a></h3>
+<p>给定一个具有以下物理内存布局的64位Power系统：</p>
+<ul class="simple">
+<li><p>RAM：起始地址 0x0，长度 0x80000000（2 GB）</p></li>
+<li><p>RAM：起始地址 0x100000000，长度 0x100000000（4 GB）</p></li>
+</ul>
+<p>内存节点可以如下定义，假设<code class="docutils literal notranslate"><span class="pre">#address-cells</span> <span class="pre">=</span> <span class="pre">&lt;2&gt;</span></code>和<code class="docutils literal notranslate"><span class="pre">#size-cells</span> <span class="pre">=</span> <span class="pre">&lt;2&gt;</span></code>。</p>
+<p><strong>Example #1</strong></p>
+<div class="highlight-dts notranslate"><div class="highlight"><pre><span></span><span class="nc">memory</span><span class="nf">@0</span> <span class="p">{</span>
+    <span class="nf">device_type</span> <span class="o">=</span> <span class="s">"memory"</span><span class="p">;</span>
+    <span class="nf">reg</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0x000000000</span> <span class="mh">0x00000000</span> <span class="mh">0x00000000</span> <span class="mh">0x80000000</span>
+           <span class="mh">0x000000001</span> <span class="mh">0x00000000</span> <span class="mh">0x00000001</span> <span class="mh">0x00000000</span><span class="p">&gt;;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p><strong>Example #2</strong></p>
+<div class="highlight-dts notranslate"><div class="highlight"><pre><span></span><span class="nc">memory</span><span class="nf">@0</span> <span class="p">{</span>
+    <span class="nf">device_type</span> <span class="o">=</span> <span class="s">"memory"</span><span class="p">;</span>
+    <span class="nf">reg</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0x000000000</span> <span class="mh">0x00000000</span> <span class="mh">0x00000000</span> <span class="mh">0x80000000</span><span class="p">&gt;;</span>
+<span class="p">};</span>
+<span class="nc">memory</span><span class="nf">@100000000</span> <span class="p">{</span>
+    <span class="nf">device_type</span> <span class="o">=</span> <span class="s">"memory"</span><span class="p">;</span>
+    <span class="nf">reg</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0x000000001</span> <span class="mh">0x00000000</span> <span class="mh">0x00000001</span> <span class="mh">0x00000000</span><span class="p">&gt;;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>该<code class="docutils literal notranslate"><span class="pre">reg</span></code>属性用于定义两个内存区域的地址和大小。2 GB的I/O区域将被跳过。请注意，根节点的<code class="docutils literal notranslate"><span class="pre">#address-cells</span></code>和<code class="docutils literal notranslate"><span class="pre">#size-cells</span></code>属性指定的值为2，这意味着需要两个32位单元来定义内存节点<code class="docutils literal notranslate"><span class="pre">reg</span></code>属性的地址和长度。</p>
+</section>
+</section>
+<section id="reserved-memory-node">
+<h2><span class="section-number">3.5. </span>/预留内存节点<a class="headerlink" href="#reserved-memory-node" title="链接到此标题。">¶</a></h2>
+<p>保留内存被指定为 <code class="docutils literal notranslate"><span class="pre">/reserved-memory</span></code> 节点下的一个节点。操作系统应将保留内存排除在正常使用范围之外。可以创建子节点来描述特定的保留（不用于正常使用）内存区域。这些内存区域通常是为了供各种设备驱动程序特殊使用而设计的。</p>
+<p>每个内存区域的参数可以通过以下节点编码到设备树中：</p>
+<section id="reserved-memory-parent-node">
+<h3><span class="section-number">3.5.1. </span>/预留内存父节点<a class="headerlink" href="#reserved-memory-parent-node" title="链接到此标题。">¶</a></h3>
+<table class="docutils align-default" id="id10">
+<caption><span class="caption-text">/预留内存父节点属性</span><a class="headerlink" href="#id10" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性名称</p></th>
+<th class="head"><p>使用说明</p></th>
+<th class="head"><p>值类型</p></th>
+<th class="head"><p>定义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">#address-cells</span></code></p></td>
+<td><p>R</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定数量 <code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code> 用于表示地址的单元 <code class="docutils literal notranslate"><span class="pre">reg</span></code> 位于根节点的子节点中。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">#size-cells</span></code></p></td>
+<td><p>R</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定用于表示根节点子节点中尺寸的<code class="docutils literal notranslate"><span class="pre">reg</span></code>属性中的<code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code>单元数量。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">ranges</span></code></p></td>
+<td><p>R</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;prop</span> <span class="pre">encoded</span>
+<span class="pre">array&gt;</span></code></p></td>
+<td><p>此属性表示父地址与子地址空间之间的映射（参见<a class="reference internal" href="chapter2-devicetree-basics.html#sect-standard-properties-ranges"><span class="std std-numref">节 2.3.8</span></a>，范围）。</p></td>
+</tr>
+<tr class="row-odd"><td colspan="4"><p>使用说明：R=必需，O=可选，OR=可选但推荐，SD=参见定义</p></td>
+</tr>
+</tbody>
+</table>
+<p><code class="docutils literal notranslate"><span class="pre">#address-cells</span></code>和<code class="docutils literal notranslate"><span class="pre">#size-cells</span></code>应使用与根节点相同的值，而<code class="docutils literal notranslate"><span class="pre">ranges</span></code>应为空，以确保地址转换逻辑能够正确工作。</p>
+</section>
+<section id="reserved-memory-child-nodes">
+<h3><span class="section-number">3.5.2. </span>/预留内存/子节点<a class="headerlink" href="#reserved-memory-child-nodes" title="链接到此标题。">¶</a></h3>
+<p>保留内存节点的每个子节点都指定一个或多个保留内存区域。每个子节点可以使用<code class="docutils literal notranslate"><span class="pre">reg</span></code>属性来指定特定的保留内存范围，或者使用带有可选约束的<code class="docutils literal notranslate"><span class="pre">size</span></code>属性来请求动态分配的内存块。</p>
+<p>遵循通用名称的推荐做法，节点名称应反映节点的用途（例如“<em>framebuffer</em>”或“<em>dma-pool</em>”）。如果节点是静态分配的，则应在名称后附加单元地址（<code class="docutils literal notranslate"><span class="pre">&#64;&lt;address&gt;</span></code>）。</p>
+<p>保留内存节点在静态分配时需要使用<code class="docutils literal notranslate"><span class="pre">reg</span></code>属性，在动态分配时需要使用<code class="docutils literal notranslate"><span class="pre">size</span></code>属性。动态分配可以使用<code class="docutils literal notranslate"><span class="pre">alignment</span></code>和<code class="docutils literal notranslate"><span class="pre">alloc-ranges</span></code>属性来限制内存的分配位置。如果同时存在<code class="docutils literal notranslate"><span class="pre">reg</span></code>和<code class="docutils literal notranslate"><span class="pre">size</span></code>属性，则该区域将被视为静态分配，此时<code class="docutils literal notranslate"><span class="pre">reg</span></code>属性具有优先权，而<code class="docutils literal notranslate"><span class="pre">size</span></code>则被忽略。</p>
+<table class="docutils align-default" id="id11">
+<caption><span class="caption-text">/预留内存/ 子节点属性</span><a class="headerlink" href="#id11" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性名称</p></th>
+<th class="head"><p>使用说明</p></th>
+<th class="head"><p>值类型</p></th>
+<th class="head"><p>定义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reg</span></code></p></td>
+<td><p>O</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;prop-encoded-array&gt;</span></code></p></td>
+<td><p>由任意数量的地址和大小对组成，这些对指定了内存范围的物理地址和大小。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">size</span></code></p></td>
+<td><p>O</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;prop-encoded-array&gt;</span></code></p></td>
+<td><p>用于动态分配区域的内存大小（以字节为单位）。此属性的大小取决于父节点。
+<code class="docutils literal notranslate"><span class="pre">#size-cells</span></code> 属性。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">alignment</span></code></p></td>
+<td><p>O</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;prop-encoded-array&gt;</span></code></p></td>
+<td><p>分配对齐的地址边界。此属性的大小取决于父节点的<code class="docutils literal notranslate"><span class="pre">#size-cells</span></code>属性。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">alloc-ranges</span></code></p></td>
+<td><p>O</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;prop-encoded-array&gt;</span></code></p></td>
+<td><p>指定了可分配的内存区域。格式为与<code class="docutils literal notranslate"><span class="pre">reg</span></code>属性相同的格式，即地址和长度组成的元组。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compatible</span></code></p></td>
+<td><p>O</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;stringlist&gt;</span></code></p></td>
+<td><p>可能包含以下字符串：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">shared-dma-pool</span></code>：这指的是一段内存区域，用于作为一组设备的DMA缓冲区共享池。如果需要，操作系统可以使用它来实例化必要的池管理子系统。</p></li>
+<li><p>以 <code class="docutils literal notranslate"><span class="pre">&lt;vendor&gt;,[&lt;device&gt;-]&lt;usage&gt;</span></code> 形式的供应商特定字符串</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">no-map</span></code></p></td>
+<td><p>O</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;empty&gt;</span></code></p></td>
+<td><p>如果存在该选项，则表示操作系统不得将该区域作为系统内存标准映射的一部分创建虚拟映射，也不得在除设备驱动程序控制使用该区域之外的任何情况下允许对其进行推测性访问。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">reusable</span></code></p></td>
+<td><p>O</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;empty&gt;</span></code></p></td>
+<td><p>操作系统可以使用该区域的内存，但前提是拥有该区域的设备驱动程序必须能够将其回收。通常这意味着操作系统可以将该区域用于存储易失性或缓存数据，这些数据可以在其他位置重新生成或迁移。</p></td>
+</tr>
+<tr class="row-odd"><td colspan="4"><p>使用说明：R=必需，O=可选，OR=可选但推荐，SD=参见定义</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>所有其他标准属性（<a class="reference internal" href="chapter2-devicetree-basics.html#sect-standard-properties"><span class="std std-numref">节 2.3</span></a>）都是允许的，但属于可选。</p>
+</div>
+<p><code class="docutils literal notranslate"><span class="pre">no-map</span></code> 和 <code class="docutils literal notranslate"><span class="pre">reusable</span></code> 属性是相互排斥的，同一节点中不能同时使用这两种属性。</p>
+<p>Linux 实现说明：</p>
+<ul class="simple">
+<li><p>如果 a <code class="docutils literal notranslate"><span class="pre">linux,cma-default</span></code> 如果属性存在，那么 Linux 将使用该区域作为连续内存分配器的默认池。</p></li>
+<li><p>如果 a <code class="docutils literal notranslate"><span class="pre">linux,dma-default</span></code> 如果属性存在，那么 Linux 将使用该区域作为一致性 DMA 分配器的默认池。</p></li>
+</ul>
+</section>
+<section id="device-node-references-to-reserved-memory">
+<h3><span class="section-number">3.5.3. </span>设备节点引用预留内存<a class="headerlink" href="#device-node-references-to-reserved-memory" title="链接到此标题。">¶</a></h3>
+<p>在<code class="docutils literal notranslate"><span class="pre">/reserved-memory</span></code>节点中的区域可以通过向该设备节点添加<code class="docutils literal notranslate"><span class="pre">memory-region</span></code>属性来被其他设备节点引用。</p>
+<table class="docutils align-default" id="id12">
+<caption><span class="caption-text">用于引用预留内存区域的属性</span><a class="headerlink" href="#id12" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性名称</p></th>
+<th class="head"><p>使用说明</p></th>
+<th class="head"><p>值类型</p></th>
+<th class="head"><p>定义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">memory-region</span></code></p></td>
+<td><p>O</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;prop-encoded-array&gt;</span></code></p></td>
+<td><p>phandle，用于子节点的指定器对
+<code class="docutils literal notranslate"><span class="pre">/reserved-memory</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">memory-region-names</span></code></p></td>
+<td><p>O</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;stringlist&gt;&gt;</span></code></p></td>
+<td><p>一个名称列表，每个名称对应 <code class="docutils literal notranslate"><span class="pre">memory-region</span></code> 属性中的一项。</p></td>
+</tr>
+<tr class="row-even"><td colspan="4"><p>使用说明：R=必需，O=可选，OR=可选但推荐，SD=参见定义</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="reserved-memory-and-uefi">
+<span id="sect-reserved-memory-uefi"></span><h3><span class="section-number">3.5.4. </span>/预留内存和UEFI<a class="headerlink" href="#reserved-memory-and-uefi" title="链接到此标题。">¶</a></h3>
+<p>通过 <a class="reference internal" href="references.html#uefi" id="id3"><span>[UEFI]</span></a>启动时，根据 <a class="reference internal" href="references.html#uefi" id="id4"><span>[UEFI]</span></a> § 7.2 中的定义，在通过 GetMemoryMap() UEFI 启动时间服务获取的系统内存映射中，也必须列出静态 <code class="docutils literal notranslate"><span class="pre">/reserved-memory</span></code> 区域。保留这些预留内存区域在 UEFI 内存映射中，以防止被 UEFI 应用程序分配。</p>
+<p>具有 <code class="docutils literal notranslate"><span class="pre">no-map</span></code> 属性的保留区域必须在内存映射中列出，其类型为 <code class="docutils literal notranslate"><span class="pre">EfiReservedMemoryType</span></code>。所有其他保留区域必须列为类型 <code class="docutils literal notranslate"><span class="pre">EfiBootServicesData</span></code>。</p>
+<p>动态保留的内存区域不得列在<a class="reference internal" href="references.html#uefi" id="id5"><span>[UEFI]</span></a>内存映射中，因为它们是在固件启动服务结束后由操作系统分配的。</p>
+</section>
+<section id="reserved-memory-example">
+<h3><span class="section-number">3.5.5. </span>/预留内存示例<a class="headerlink" href="#reserved-memory-example" title="链接到此标题。">¶</a></h3>
+<p>此示例定义了Linux内核的3个连续区域：一个用于所有设备驱动程序的默认区域（名为<code class="docutils literal notranslate"><span class="pre">linux,cma</span></code>，大小为64MiB），一个专用于帧缓冲器设备（名为<code class="docutils literal notranslate"><span class="pre">framebuffer&#64;78000000</span></code>，8MiB），以及一个用于多媒体处理的区域（名为<code class="docutils literal notranslate"><span class="pre">multimedia&#64;77000000</span></code>，64MiB）。</p>
+<div class="highlight-dts notranslate"><div class="highlight"><pre><span></span><span class="k">/</span> <span class="p">{</span>
+   <span class="nf">#address-cells</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">1</span><span class="p">&gt;;</span>
+   <span class="nf">#size-cells</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">1</span><span class="p">&gt;;</span>
+
+   <span class="nc">memory</span> <span class="p">{</span>
+      <span class="nf">reg</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0x40000000</span> <span class="mh">0x40000000</span><span class="p">&gt;;</span>
+   <span class="p">};</span>
+
+   <span class="nc">reserved-memory</span> <span class="p">{</span>
+      <span class="nf">#address-cells</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">1</span><span class="p">&gt;;</span>
+      <span class="nf">#size-cells</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">1</span><span class="p">&gt;;</span>
+      <span class="nf">ranges</span><span class="p">;</span>
+
+      <span class="cm">/* global autoconfigured region for contiguous allocations */</span>
+      <span class="nc">linux,cma</span> <span class="p">{</span>
+         <span class="nf">compatible</span> <span class="o">=</span> <span class="s">"shared-dma-pool"</span><span class="p">;</span>
+         <span class="nf">reusable</span><span class="p">;</span>
+         <span class="nf">size</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0x4000000</span><span class="p">&gt;;</span>
+         <span class="nf">alignment</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0x2000</span><span class="p">&gt;;</span>
+         <span class="nf">linux,cma-default</span><span class="p">;</span>
+      <span class="p">};</span>
+
+      <span class="nl">display_reserved:</span> <span class="nc">framebuffer</span><span class="nf">@78000000</span> <span class="p">{</span>
+         <span class="nf">reg</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0x78000000</span> <span class="mh">0x800000</span><span class="p">&gt;;</span>
+      <span class="p">};</span>
+
+      <span class="nl">multimedia_reserved:</span> <span class="nc">multimedia</span><span class="nf">@77000000</span> <span class="p">{</span>
+         <span class="nf">compatible</span> <span class="o">=</span> <span class="s">"acme,multimedia-memory"</span><span class="p">;</span>
+         <span class="nf">reg</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0x77000000</span> <span class="mh">0x4000000</span><span class="p">&gt;;</span>
+      <span class="p">};</span>
+   <span class="p">};</span>
+
+   <span class="cm">/* ... */</span>
+
+   <span class="nl">fb0:</span> <span class="nc">video</span><span class="nf">@12300000</span> <span class="p">{</span>
+      <span class="nf">memory-region</span> <span class="o">=</span> <span class="p">&lt;</span><span class="o">&amp;</span>display_reserved<span class="p">&gt;;</span>
+      <span class="cm">/* ... */</span>
+   <span class="p">};</span>
+
+   <span class="nl">scaler:</span> <span class="nc">scaler</span><span class="nf">@12500000</span> <span class="p">{</span>
+      <span class="nf">memory-region</span> <span class="o">=</span> <span class="p">&lt;</span><span class="o">&amp;</span>multimedia_reserved<span class="p">&gt;;</span>
+      <span class="cm">/* ... */</span>
+   <span class="p">};</span>
+
+   <span class="nl">codec:</span> <span class="nc">codec</span><span class="nf">@12600000</span> <span class="p">{</span>
+      <span class="nf">memory-region</span> <span class="o">=</span> <span class="p">&lt;</span><span class="o">&amp;</span>multimedia_reserved<span class="p">&gt;;</span>
+      <span class="cm">/* ... */</span>
+   <span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="chosen-node">
+<h2><span class="section-number">3.6. </span>/chosen Node<a class="headerlink" href="#chosen-node" title="链接到此标题。">¶</a></h2>
+<p>该<code class="docutils literal notranslate"><span class="pre">/chosen</span></code>节点并不代表系统中的实际设备，而是描述了由系统固件在运行时选择或指定的参数。它应该是根节点的子节点。</p>
+<table class="docutils align-default" id="id13">
+<caption><span class="caption-text">/chosen 节点属性</span><a class="headerlink" href="#id13" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性名称</p></th>
+<th class="head"><p>使用说明</p></th>
+<th class="head"><p>值类型</p></th>
+<th class="head"><p>定义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">bootargs</span></code></p></td>
+<td><p>O</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;string&gt;</span></code></p></td>
+<td><p>指定客户端程序启动参数的字符串。如果没有需要启动参数，该值可能为空字符串。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">bootsource</span></code></p></td>
+<td><p>O</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;string&gt;</span></code></p></td>
+<td><p>指定用于加载初始启动程序的 BootROM 所加载的设备的节点完整路径的字符串。如果初始启动程序分为多个阶段，则这表示 BootROM 加载第一个阶段的存储介质或设备（例如 fastboot 所使用的设备）。它可能与加载后续启动程序或客户端程序的设备不同，因为该属性并非用于表示这些设备。启动程序的后续阶段或客户端程序可能会利用此信息，根据此属性优先选择该设备来加载后续阶段，或者知道存储介质以刷入更新内容。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">stdout-path</span></code></p></td>
+<td><p>O</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;string&gt;</span></code></p></td>
+<td><p>用于指定表示将用作启动控制台输出的设备的节点的完整路径的字符串。如果值中包含字符“:”，则该字符会终止路径。该值可以是别名。如果未指定stdin-path属性，则应假设stdout-path定义了输入设备。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">stdin-path</span></code></p></td>
+<td><p>O</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;string&gt;</span></code></p></td>
+<td><p>用于指定表示将用于启动控制台输入的设备的节点的完整路径的字符串。如果值中包含字符“:”，则该字符会终止路径。此值可以是别名。</p></td>
+</tr>
+<tr class="row-even"><td colspan="4"><p>使用说明：R=必需，O=可选，OR=可选但推荐，SD=参见定义</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>所有其他标准属性（<a class="reference internal" href="chapter2-devicetree-basics.html#sect-standard-properties"><span class="std std-numref">节 2.3</span></a>）都是允许的，但属于可选。</p>
+</div>
+<p><strong>Example</strong></p>
+<div class="highlight-dts notranslate"><div class="highlight"><pre><span></span><span class="nc">chosen</span> <span class="p">{</span>
+    <span class="nf">bootargs</span> <span class="o">=</span> <span class="s">"root=/dev/nfs rw nfsroot=192.168.1.1 console=ttyS0,115200"</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>可能会遇到较旧版本的设备树，其中包含一种已弃用的<em>stdout-path</em>属性形式，名为<em>linux,stdout-path</em>。为了兼容性，如果某个<em>stdout-path</em>属性不存在，客户端程序可能需要支持<em>linux,stdout-path</em>。这两个属性的含义和用法是相同的。</p>
+</section>
+<section id="cpus-node-properties">
+<h2><span class="section-number">3.7. </span>/cpus 节点属性<a class="headerlink" href="#cpus-node-properties" title="链接到此标题。">¶</a></h2>
+<p>A <code class="docutils literal notranslate"><span class="pre">/cpus</span></code> 所有设备树都需要节点。它并不代表系统中的实际设备，而是作为子节点的容器。 <code class="docutils literal notranslate"><span class="pre">cpu</span></code> 节点，它们代表系统的CPU。</p>
+<table class="docutils align-default" id="id14">
+<caption><span class="caption-text">/cpus 节点属性</span><a class="headerlink" href="#id14" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性名称</p></th>
+<th class="head"><p>使用说明</p></th>
+<th class="head"><p>值类型</p></th>
+<th class="head"><p>定义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">#address-cells</span></code></p></td>
+<td><p>R</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>该值指定了 <code class="docutils literal notranslate"><span class="pre">reg</span></code>属性数组中的每个元素会接收多少个该节点的子节点。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">#size-cells</span></code></p></td>
+<td><p>R</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>值应为 0。表示该节点的子节点在 <code class="docutils literal notranslate"><span class="pre">reg</span></code> 属性中不需要指定大小。</p></td>
+</tr>
+<tr class="row-even"><td colspan="4"><p>使用说明：R=必需，O=可选，OR=可选但推荐，SD=参见定义</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>所有其他标准属性（<a class="reference internal" href="chapter2-devicetree-basics.html#sect-standard-properties"><span class="std std-numref">节 2.3</span></a>）都是允许的，但属于可选。</p>
+</div>
+<p>该<code class="docutils literal notranslate"><span class="pre">/cpus</span></code>节点可能包含跨<code class="docutils literal notranslate"><span class="pre">cpu</span></code>节点通用的属性。详情请参阅<a class="reference internal" href="#sect-cpus-cpu-node-properties"><span class="std std-numref">节 3.8</span></a>。</p>
+<p>示例请参阅 <a class="reference internal" href="#sect-cpu-node-example"><span class="std std-numref">节 3.8.4</span></a>。</p>
+</section>
+<section id="cpus-cpu-node-properties">
+<span id="sect-cpus-cpu-node-properties"></span><h2><span class="section-number">3.8. </span>/cpus/cpu* 节点属性<a class="headerlink" href="#cpus-cpu-node-properties" title="链接到此标题。">¶</a></h2>
+<p>A <code class="docutils literal notranslate"><span class="pre">cpu</span></code> 节点代表一个硬件执行单元，它具有足够的独立性，能够运行操作系统，而不会干扰可能运行其他操作系统的其他CPU。</p>
+<p>共享MMU的硬件线程通常会被表示为一个。 <code class="docutils literal notranslate"><span class="pre">cpu</span></code> 节点。如果设计更复杂的CPU架构，则对CPU的绑定必须描述该架构的细节（例如，不共享MMU的线程）。</p>
+<p>CPU和线程使用统一的编号体系进行编号，该体系应尽可能与中断控制器的CPU/线程编号保持一致。</p>
+<p>具有相同值的属性 <code class="docutils literal notranslate"><span class="pre">cpu</span></code> 节点可以放置于 <code class="docutils literal notranslate"><span class="pre">/cpus</span></code> 改为节点。客户端程序必须首先检查特定
+<code class="docutils literal notranslate"><span class="pre">cpu</span></code> 节点，但如果找不到预期的属性，则应该查看父节点。 <code class="docutils literal notranslate"><span class="pre">/cpus</span></code> 节点。这样就能简化对在所有 CPU 上都相同的属性的表示方式。</p>
+<p>每个CPU节点的节点名称应为 <code class="docutils literal notranslate"><span class="pre">cpu</span></code>。</p>
+<section id="general-properties-of-cpus-cpu-nodes">
+<h3><span class="section-number">3.8.1. </span>/cpus/cpu* 节点的通用属性<a class="headerlink" href="#general-properties-of-cpus-cpu-nodes" title="链接到此标题。">¶</a></h3>
+<p>下表描述了<code class="docutils literal notranslate"><span class="pre">cpu</span></code>节点的通用属性。在<code class="xref std std-numref docutils literal notranslate"><span class="pre">table-cpu-node-props</span></code>中描述的一些属性是特定适用细节的精选标准属性。</p>
+<span id="table-cpu-node-props"></span><table class="longtable docutils align-default" id="id15">
+<caption><span class="caption-text">/cpus/cpu* 节点通用属性</span><a class="headerlink" href="#id15" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性名称</p></th>
+<th class="head"><p>使用说明</p></th>
+<th class="head"><p>值类型</p></th>
+<th class="head"><p>定义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">device_type</span></code></p></td>
+<td><div class="line-block">
+<div class="line">R</div>
+</div>
+</td>
+<td><div class="line-block">
+<div class="line"><code class="docutils literal notranslate"><span class="pre">&lt;string&gt;</span></code></div>
+</div>
+</td>
+<td><p>值应为 <code class="docutils literal notranslate"><span class="pre">&quot;cpu&quot;</span></code>。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reg</span></code></p></td>
+<td><p>R</p></td>
+<td><p>数组</p></td>
+<td><p><em>reg</em>的值是一个<code class="docutils literal notranslate"><span class="pre">&lt;prop-encoded-array&gt;</span></code>，用于为由该CPU节点表示的CPU/线程定义唯一的CPU/线程ID。</p>
+<p>如果 CPU 支持多个线程（即多个执行流），则 <em>reg</em> 属性是一个数组，每个线程对应一个元素。位于 <code class="docutils literal notranslate"><span class="pre">/cpus</span></code> 节点上的 <em>#address-cells</em> 指定了该数组中每个元素占用的单元数量。软件可以通过将 <em>reg</em> 的大小除以父节点的 <em>#address-cells</em> 来确定线程的数量。</p>
+<p>如果某个 CPU/线程可能是外部中断的目标，那么 <em>reg</em> 属性值必须是一个可由中断控制器寻址的唯一的 CPU/线程 ID。</p>
+<p>如果某个CPU/线程不能成为外部中断的目标，那么 <em>reg</em> 必须是唯一的，并且超出中断控制器所处理的范围。</p>
+<p>如果 CPU/线程的 PIR（待处理中断寄存器）是可修改的，客户端程序应修改 PIR 以匹配 <em>reg</em>属性值。如果 PIR 无法修改且 PIR 值与中断控制器编号空间不同，则 CPU 绑定机制可以根据需要定义一种特定于绑定的 PIR 值表示方式。</p>
+</td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">clock-frequency</span></code></p></td>
+<td><div class="line-block">
+<div class="line">O</div>
+</div>
+</td>
+<td><div class="line-block">
+<div class="line">array</div>
+</div>
+</td>
+<td><p>指定 CPU 的时钟频率，单位为赫兹，如果该数值是恒定的。该值以两种形式中的一种表示，即一个<code class="docutils literal notranslate"><span class="pre">&lt;prop-encoded-array&gt;</span></code>。</p>
+<ul class="simple">
+<li><p>一个由1个<code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code>组成的32位整数，用于指定频率。</p></li>
+<li><p>一个以<code class="docutils literal notranslate"><span class="pre">&lt;u64&gt;</span></code>表示的64位整数，用于指定频率。</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">timebase-frequency</span></code></p></td>
+<td><div class="line-block">
+<div class="line">O</div>
+</div>
+</td>
+<td><div class="line-block">
+<div class="line">array</div>
+</div>
+</td>
+<td><p>指定时间基准寄存器及递减器寄存器更新的当前频率（以赫兹为单位）。该值采用两种形式之一表示，均为 &lt;prop-encoded-array&gt; 类型。</p>
+<ul class="simple">
+<li><p>一个由1个<code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code>组成的32位整数，用于指定频率。</p></li>
+<li><p>一个表示为 <code class="docutils literal notranslate"><span class="pre">&lt;u64&gt;</span></code>的64位整数。</p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">status</span></code></p></td>
+<td><p>SD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;string&gt;</span></code></p></td>
+<td><p>描述 CPU 状态的标准属性。对于处于对称多处理（SMP）配置中的代表 CPU 的节点，该属性必须存在。对于 CPU 节点，“<code class="docutils literal notranslate"><span class="pre">&quot;okay&quot;</span></code>”、“<code class="docutils literal notranslate"><span class="pre">&quot;disabled&quot;</span></code>”和“<code class="docutils literal notranslate"><span class="pre">&quot;fail&quot;</span></code>”值的含义如下：</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">&quot;okay&quot;</span></code> :</dt><dd><p>CPU正在运行。</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&quot;disabled&quot;</span></code> :</dt><dd><p>CPU处于静止状态。</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&quot;fail&quot;</span></code> :</dt><dd><p>CPU 无法运行或不存在。</p>
+</dd>
+</dl>
+<p>静止的CPU处于一种状态，在这种状态下，它既不能干扰其他CPU的正常运行，其状态也不会受到其他正在运行的CPU正常运行的影响，除非通过显式的方法启用或重新启用该静止CPU（参见enable-method属性）。</p>
+<p>特别是，运行中的CPU应能够发出广播型TLB无效化指令，而不会影响处于静止状态的CPU。</p>
+<p>示例：静止的CPU可能处于旋转循环状态、被重置状态，或者与系统总线电气隔离，也可能处于其他依赖于实现的状态。</p>
+<p>处于 <code class="docutils literal notranslate"><span class="pre">&quot;fail&quot;</span></code> 状态的 CPU 不会以任何方式影响系统。该状态被分配给那些没有相应 CPU 的节点。</p>
+</td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">enable-method</span></code></p></td>
+<td><div class="line-block">
+<div class="line">SD</div>
+</div>
+</td>
+<td><div class="line-block">
+<div class="line"><code class="docutils literal notranslate"><span class="pre">&lt;stringlist&gt;</span></code></div>
+</div>
+</td>
+<td><p>描述了如何使处于禁用状态的CPU恢复激活状态。对于其“status”属性值为<code class="docutils literal notranslate"><span class="pre">&quot;disabled&quot;</span></code>的CPU，此属性是必需的。该值由一个或多个字符串组成，用于定义释放该CPU的方法。如果客户端程序识别到任何此类方法，它就可以使用该方法。该值应为以下之一：</p>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">&quot;spin-table&quot;</span></code> :</dt><dd><p>CPU通过DTSpec中定义的旋转表方法被启用。</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">&quot;[vendor],[method]&quot;</span></code> :</dt><dd><p>描述CPU从 <code class="docutils literal notranslate"><span class="pre">&quot;disabled&quot;</span></code>状态中释放的方法的实现相关字符串。所需格式为：<code class="docutils literal notranslate"><span class="pre">&quot;[vendor],[method]&quot;</span></code>，其中“vendor”是表示制造商名称的字符串，“method”是表示特定供应商机制的字符串。</p>
+</dd>
+</dl>
+<p>示例：<code class="docutils literal notranslate"><span class="pre">&quot;fsl,MPC8572DS&quot;</span></code></p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>其他方法可以在 DTSpec 规范的后续版本中添加。</p>
+</div>
+</td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cpu-release-addr</span></code></p></td>
+<td><div class="line-block">
+<div class="line">SD</div>
+</div>
+</td>
+<td><div class="line-block">
+<div class="line"><code class="docutils literal notranslate"><span class="pre">&lt;u64&gt;</span></code></div>
+</div>
+</td>
+<td><p>对于具有 enable-method 属性值为 <code class="docutils literal notranslate"><span class="pre">&quot;spin-table&quot;</span></code> 的 CPU 节点，需要设置 cpu-release-addr 属性。该值指定了释放次级 CPU 使其脱离自旋循环的旋转表条目的物理地址。</p></td>
+</tr>
+<tr class="row-odd"><td colspan="4"><p>使用说明：R=必需，O=可选，OR=可选但推荐，SD=参见定义</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>所有其他标准属性（<a class="reference internal" href="chapter2-devicetree-basics.html#sect-standard-properties"><span class="std std-numref">节 2.3</span></a>）都是允许的，但属于可选。</p>
+</div>
+<table class="longtable docutils align-default" id="id16">
+<caption><span class="caption-text">/cpus/cpu* 节点电源接口规范属性</span><a class="headerlink" href="#id16" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性名称</p></th>
+<th class="head"><p>使用说明</p></th>
+<th class="head"><p>值类型</p></th>
+<th class="head"><p>定义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">power-isa-version</span></code></p></td>
+<td><div class="line-block">
+<div class="line">O</div>
+</div>
+</td>
+<td><div class="line-block">
+<div class="line"><code class="docutils literal notranslate"><span class="pre">&lt;string&gt;</span></code></div>
+</div>
+</td>
+<td><p>指定 Power ISA 版本字符串中数值部分的字符串。例如，对于符合 Power ISA 版本 2.06 的实现，此属性的值应为 <code class="docutils literal notranslate"><span class="pre">&quot;2.06&quot;</span></code>。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">power-isa-*</span></code></p></td>
+<td><div class="line-block">
+<div class="line">O</div>
+</div>
+</td>
+<td><div class="line-block">
+<div class="line"><code class="docutils literal notranslate"><span class="pre">&lt;empty&gt;</span></code></div>
+</div>
+</td>
+<td><p>如果存在 <code class="docutils literal notranslate"><span class="pre">power-isa-version</span></code>属性，那么对于Power ISA版本的第一卷“类别”部分中指定的每个类别，只要存在一个名为<code class="docutils literal notranslate"><span class="pre">power-isa-[CAT]</span></code>的属性，且其中<code class="docutils literal notranslate"><span class="pre">[CAT]</span></code>是全部大写字母转换为小写的缩写类别名称，就表明该类别得到了实现的支持。</p>
+<p>例如，如果“power-isa-version”属性存在且其值为<code class="docutils literal notranslate"><span class="pre">&quot;2.06&quot;</span></code>，并且“power-isa-e.hv”属性也存在，那么实现方式支持符合Power ISA版本2.06中定义的[Category:Embedded.Hypervisor]。</p>
+</td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cache-op-block-size</span></code></p></td>
+<td><div class="line-block">
+<div class="line">SD</div>
+</div>
+</td>
+<td><div class="line-block">
+<div class="line"><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></div>
+</div>
+</td>
+<td><p>指定了缓存块指令所基于的字节数块大小（例如，dcbz）。如果与L1缓存块大小不同，则必须提供此值。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reservation-granule-size</span></code></p></td>
+<td><div class="line-block">
+<div class="line">SD</div>
+</div>
+</td>
+<td><div class="line-block">
+<div class="line"><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></div>
+</div>
+</td>
+<td><p>指定该处理器支持的保留粒度大小（以字节为单位）。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">mmu-type</span></code></p></td>
+<td><p>O</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;string&gt;</span></code></p></td>
+<td><p>指定了CPU的MMU类型。</p>
+<p>有效值如下所示：</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;mpc8xx&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;ppc40x&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;ppc440&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;ppc476&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;power-embedded&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;powerpc-classic&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;power-server-stab&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;power-server-slb&quot;</span></code></p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;none&quot;</span></code></p></li>
+</ul>
+</td>
+</tr>
+<tr class="row-odd"><td colspan="4"><p>使用说明：R=必需，O=可选，OR=可选但推荐，SD=参见定义</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>所有其他标准属性（<a class="reference internal" href="chapter2-devicetree-basics.html#sect-standard-properties"><span class="std std-numref">节 2.3</span></a>）都是允许的，但属于可选。</p>
+</div>
+<p>可能会遇到较旧版本的设备树，这些版本在 CPU 节点上包含总线频率属性。为了兼容性，客户端程序可能需要支持总线频率。该值的格式与时钟频率的格式相同。推荐的做法是使用时钟频率属性来表示总线节点的频率。</p>
+</section>
+<section id="tlb-properties">
+<h3><span class="section-number">3.8.2. </span>TLB 属性<a class="headerlink" href="#tlb-properties" title="链接到此标题。">¶</a></h3>
+<p>以下 CPU 节点的属性描述了处理器 MMU 中的转换旁路缓冲区。</p>
+<table class="docutils align-default" id="id17">
+<caption><span class="caption-text">/cpu/cpu* 设备树电源接口总线TLB属性</span><a class="headerlink" href="#id17" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性名称</p></th>
+<th class="head"><p>使用说明</p></th>
+<th class="head"><p>值类型</p></th>
+<th class="head"><p>定义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tlb-split</span></code></p></td>
+<td><p>SD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;empty&gt;</span></code></p></td>
+<td><p>如果“present”一词出现，则表示TLB采用分离配置，即指令和数据分别使用不同的TLB。如果没有该词，则表示TLB采用统一配置。对于具有分离配置TLB的CPU来说，这是必需的。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">tlb-size</span></code></p></td>
+<td><p>SD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定TLB中的条目数量。对于需要统一处理指令地址和数据地址的CPU来说，这是必需的。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">tlb-sets</span></code></p></td>
+<td><p>SD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定TLB中的关联集数量。对于需要统一处理指令地址和数据地址的CPU来说，这是必需的。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">d-tlb-size</span></code></p></td>
+<td><p>SD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定数据TLB中的条目数量。对于采用分体TLB配置的CPU来说是必要的。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">d-tlb-sets</span></code></p></td>
+<td><p>SD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定数据TLB中的关联集数量。适用于具有分割TLB配置的CPU。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">i-tlb-size</span></code></p></td>
+<td><p>SD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定指令TLB中的条目数量。对于采用分体TLB配置的CPU来说是必要的。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">i-tlb-sets</span></code></p></td>
+<td><p>SD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定指令TLB中的关联集数量。适用于具有分割TLB配置的CPU。</p></td>
+</tr>
+<tr class="row-odd"><td colspan="4"><p>使用说明：R=必需，O=可选，OR=可选但推荐，SD=参见定义</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>所有其他标准属性（<a class="reference internal" href="chapter2-devicetree-basics.html#sect-standard-properties"><span class="std std-numref">节 2.3</span></a>）都是允许的，但属于可选。</p>
+</div>
+</section>
+<section id="internal-l1-cache-properties">
+<h3><span class="section-number">3.8.3. </span>内部（L1）缓存属性<a class="headerlink" href="#internal-l1-cache-properties" title="链接到此标题。">¶</a></h3>
+<p>以下 CPU 节点的属性描述了处理器的内部（L1）缓存。</p>
+<table class="docutils align-default" id="id18">
+<caption><span class="caption-text">/cpu/cpu* 节点电源接口缓存属性</span><a class="headerlink" href="#id18" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性名称</p></th>
+<th class="head"><p>使用说明</p></th>
+<th class="head"><p>值类型</p></th>
+<th class="head"><p>定义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cache-unified</span></code></p></td>
+<td><p>SD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;empty&gt;</span></code></p></td>
+<td><p>如果存在，表示缓存具有统一的组织结构。如果不存在，则表示缓存采用哈佛架构，指令和数据分别使用独立的缓存。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cache-size</span></code></p></td>
+<td><p>SD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定统一缓存的字节大小。如果缓存是统一的（包含指令和数据），则必须提供此信息。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cache-sets</span></code></p></td>
+<td><p>SD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定统一缓存中关联集的数量。如果缓存是统一的（包含指令和数据），则必须设置此参数。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cache-block-size</span></code></p></td>
+<td><p>SD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定统一缓存的块大小（以字节为单位）。如果处理器具有统一缓存（指令和数据组合），则必须提供此信息。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">cache-line-size</span></code></p></td>
+<td><p>SD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定统一缓存的线大小（以字节为单位），如果与缓存块大小不同。当处理器具有统一缓存时（包含指令和数据）需要此设置。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">i-cache-size</span></code></p></td>
+<td><p>SD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定指令缓存的字节大小。如果CPU具有独立的指令缓存，则必须设置此参数。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">i-cache-sets</span></code></p></td>
+<td><p>SD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定指令缓存中关联集的数量。如果CPU有独立的指令缓存，则必须设置此参数。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">i-cache-block-size</span></code></p></td>
+<td><p>SD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定指令缓存的块大小（以字节为单位）。如果CPU具有独立的指令缓存，则必须设置此参数。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">i-cache-line-size</span></code></p></td>
+<td><p>SD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定指令缓存的字节线大小，如果与缓存块大小不同。当CPU具有独立的指令缓存时，此字段为必填项。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">d-cache-size</span></code></p></td>
+<td><p>SD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定数据缓存的大小（以字节为单位）。如果CPU有独立的数据缓存，则必须设置此参数。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">d-cache-sets</span></code></p></td>
+<td><p>SD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定数据缓存中关联集的数量。如果CPU有单独的数据缓存，则必须设置此参数。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">d-cache-block-size</span></code></p></td>
+<td><p>SD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定数据缓存的块大小（以字节为单位）。如果CPU有独立的数据缓存，则必须设置此参数。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">d-cache-line-size</span></code></p></td>
+<td><p>SD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定数据缓存的字节线大小，如果与缓存块大小不同。当CPU拥有独立的数据缓存时，此选项为必填项。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">next-level-cache</span></code></p></td>
+<td><p>SD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;phandle&gt;</span></code></p></td>
+<td><p>如果存在，则表示存在另一层缓存。该值即为下一层缓存的phandle。phandle值的类型在<a class="reference internal" href="chapter2-devicetree-basics.html#sect-standard-properties-phandle"><span class="std std-numref">节 2.3.3</span></a>中有详细说明。</p></td>
+</tr>
+<tr class="row-even"><td colspan="4"><p>使用说明：R=必需，O=可选，OR=可选但推荐，SD=参见定义</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>所有其他标准属性（<a class="reference internal" href="chapter2-devicetree-basics.html#sect-standard-properties"><span class="std std-numref">节 2.3</span></a>）都是允许的，但属于可选。</p>
+</div>
+<p>可能会遇到包含名为 <code class="docutils literal notranslate"><span class="pre">l2-cache</span></code> 的“next-level-cache”属性过时版本的设备树。为了兼容性，如果不存在“next-level-cache”属性，客户端程序可以支持 <code class="docutils literal notranslate"><span class="pre">l2-cache</span></code>。这两个属性的含义和用法是相同的。</p>
+</section>
+<section id="example">
+<span id="sect-cpu-node-example"></span><h3><span class="section-number">3.8.4. </span>示例<a class="headerlink" href="#example" title="链接到此标题。">¶</a></h3>
+<p>这是一个具有一个子 CPU 节点的 <code class="docutils literal notranslate"><span class="pre">/cpus</span></code> 节点示例：</p>
+<div class="highlight-dts notranslate"><div class="highlight"><pre><span></span><span class="nc">cpus</span> <span class="p">{</span>
+    <span class="nf">#address-cells</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">1</span><span class="p">&gt;;</span>
+    <span class="nf">#size-cells</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">0</span><span class="p">&gt;;</span>
+    <span class="nc">cpu</span><span class="nf">@0</span> <span class="p">{</span>
+        <span class="nf">device_type</span> <span class="o">=</span> <span class="s">"cpu"</span><span class="p">;</span>
+        <span class="nf">reg</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">0</span><span class="p">&gt;;</span>
+        <span class="nf">d-cache-block-size</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">32</span><span class="p">&gt;;</span> <span class="c1">// L1 - 32 bytes</span>
+        <span class="nf">i-cache-block-size</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">32</span><span class="p">&gt;;</span> <span class="c1">// L1 - 32 bytes</span>
+        <span class="nf">d-cache-size</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0x8000</span><span class="p">&gt;;</span> <span class="c1">// L1, 32K</span>
+        <span class="nf">i-cache-size</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0x8000</span><span class="p">&gt;;</span> <span class="c1">// L1, 32K</span>
+        <span class="nf">timebase-frequency</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">82500000</span><span class="p">&gt;;</span> <span class="c1">// 82.5 MHz</span>
+        <span class="nf">clock-frequency</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">825000000</span><span class="p">&gt;;</span> <span class="c1">// 825 MHz</span>
+    <span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+</section>
+<section id="multi-level-and-shared-cache-nodes-cpus-cpu-l-cache">
+<h2><span class="section-number">3.9. </span>多级和共享缓存节点（/cpus/cpu*/l?-cache）<a class="headerlink" href="#multi-level-and-shared-cache-nodes-cpus-cpu-l-cache" title="链接到此标题。">¶</a></h2>
+<p>处理器和系统可以实现额外的缓存层次结构。例如，二级（L2）或三级（L3）缓存。这些缓存可能紧密集成到CPU中，也可能在多个CPU之间共享。</p>
+<p>值为 <code class="docutils literal notranslate"><span class="pre">&quot;cache&quot;</span></code> 的设备节点描述了这些类型的缓存。</p>
+<p>缓存节点应定义一个 phandle 属性，所有与该缓存相关联或共享该缓存的 CPU 节点或缓存节点都应包含下一个级别的缓存属性，该属性指定了该缓存节点的 phandle。</p>
+<p>缓存节点可以表示在设备树中的 CPU 节点或其他适当位置。</p>
+<p>多层共享缓存通过表 3-9中的属性来表示。L1 缓存的属性在表 3-8中描述。</p>
+<table class="docutils align-default" id="id19">
+<caption><span class="caption-text">/cpu/cpu*/l?-缓存 节点 电源接口标准 多层和共享缓存属性</span><a class="headerlink" href="#id19" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性名称</p></th>
+<th class="head"><p>使用说明</p></th>
+<th class="head"><p>值类型</p></th>
+<th class="head"><p>定义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compatible</span></code></p></td>
+<td><p>R</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;string&gt;</span></code></p></td>
+<td><p>标准属性。其值应包含字符串 <code class="docutils literal notranslate"><span class="pre">&quot;cache&quot;</span></code>。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">cache-level</span></code></p></td>
+<td><p>R</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定缓存层次结构中的级别。例如，二级缓存的值为 2。</p></td>
+</tr>
+<tr class="row-even"><td colspan="4"><p>使用说明：R=必需，O=可选，OR=可选但推荐，SD=参见定义</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>所有其他标准属性（<a class="reference internal" href="chapter2-devicetree-basics.html#sect-standard-properties"><span class="std std-numref">节 2.3</span></a>）都是允许的，但属于可选。</p>
+</div>
+<section id="id6">
+<h3><span class="section-number">3.9.1. </span>示例<a class="headerlink" href="#id6" title="链接到此标题。">¶</a></h3>
+<p>参见以下两个CPU的设备树表示示例，每个CPU都拥有自己的片上L2缓存和共享的L3缓存。</p>
+<div class="highlight-dts notranslate"><div class="highlight"><pre><span></span><span class="nc">cpus</span> <span class="p">{</span>
+    <span class="nf">#address-cells</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">1</span><span class="p">&gt;;</span>
+    <span class="nf">#size-cells</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">0</span><span class="p">&gt;;</span>
+    <span class="nc">cpu</span><span class="nf">@0</span> <span class="p">{</span>
+        <span class="nf">device_type</span> <span class="o">=</span> <span class="s">"cpu"</span><span class="p">;</span>
+        <span class="nf">reg</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">0</span><span class="p">&gt;;</span>
+        <span class="nf">cache-unified</span><span class="p">;</span>
+        <span class="nf">cache-size</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0x8000</span><span class="p">&gt;;</span> <span class="c1">// L1, 32 KB</span>
+        <span class="nf">cache-block-size</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">32</span><span class="p">&gt;;</span>
+        <span class="nf">timebase-frequency</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">82500000</span><span class="p">&gt;;</span> <span class="c1">// 82.5 MHz</span>
+        <span class="nf">next-level-cache</span> <span class="o">=</span> <span class="p">&lt;</span><span class="o">&amp;</span>L2_0<span class="p">&gt;;</span> <span class="c1">// phandle to L2</span>
+
+        <span class="nl">L2_0:</span><span class="nc">l2-cache</span> <span class="p">{</span>
+            <span class="nf">compatible</span> <span class="o">=</span> <span class="s">"cache"</span><span class="p">;</span>
+            <span class="nf">cache-unified</span><span class="p">;</span>
+            <span class="nf">cache-size</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0x40000</span><span class="p">&gt;;</span> <span class="c1">// 256 KB</span>
+
+            <span class="nf">cache-sets</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">1024</span><span class="p">&gt;;</span>
+            <span class="nf">cache-block-size</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">32</span><span class="p">&gt;;</span>
+            <span class="nf">cache-level</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">2</span><span class="p">&gt;;</span>
+            <span class="nf">next-level-cache</span> <span class="o">=</span> <span class="p">&lt;</span><span class="o">&amp;</span>L3<span class="p">&gt;;</span> <span class="c1">// phandle to L3</span>
+
+            <span class="nl">L3:</span><span class="nc">l3-cache</span> <span class="p">{</span>
+                <span class="nf">compatible</span> <span class="o">=</span> <span class="s">"cache"</span><span class="p">;</span>
+                <span class="nf">cache-unified</span><span class="p">;</span>
+                <span class="nf">cache-size</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0x40000</span><span class="p">&gt;;</span> <span class="c1">// 256 KB</span>
+                <span class="nf">cache-sets</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0x400</span><span class="p">&gt;;</span> <span class="c1">// 1024</span>
+                <span class="nf">cache-block-size</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">32</span><span class="p">&gt;;</span>
+                <span class="nf">cache-level</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">3</span><span class="p">&gt;;</span>
+            <span class="p">};</span>
+        <span class="p">};</span>
+    <span class="p">};</span>
+
+    <span class="nc">cpu</span><span class="nf">@1</span> <span class="p">{</span>
+        <span class="nf">device_type</span> <span class="o">=</span> <span class="s">"cpu"</span><span class="p">;</span>
+        <span class="nf">reg</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">1</span><span class="p">&gt;;</span>
+        <span class="nf">cache-unified</span><span class="p">;</span>
+        <span class="nf">cache-block-size</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">32</span><span class="p">&gt;;</span>
+        <span class="nf">cache-size</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0x8000</span><span class="p">&gt;;</span> <span class="c1">// L1, 32 KB</span>
+        <span class="nf">timebase-frequency</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">82500000</span><span class="p">&gt;;</span> <span class="c1">// 82.5 MHz</span>
+        <span class="nf">clock-frequency</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">825000000</span><span class="p">&gt;;</span> <span class="c1">// 825 MHz</span>
+        <span class="nf">next-level-cache</span> <span class="o">=</span> <span class="p">&lt;</span><span class="o">&amp;</span>L2_1<span class="p">&gt;;</span> <span class="c1">// phandle to L2</span>
+        <span class="nl">L2_1:</span><span class="nc">l2-cache</span> <span class="p">{</span>
+            <span class="nf">compatible</span> <span class="o">=</span> <span class="s">"cache"</span><span class="p">;</span>
+            <span class="nf">cache-unified</span><span class="p">;</span>
+            <span class="nf">cache-level</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">2</span><span class="p">&gt;;</span>
+            <span class="nf">cache-size</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0x40000</span><span class="p">&gt;;</span> <span class="c1">// 256 KB</span>
+            <span class="nf">cache-sets</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0x400</span><span class="p">&gt;;</span> <span class="c1">// 1024</span>
+            <span class="nf">cache-line-size</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">32</span><span class="p">&gt;;</span> <span class="c1">// 32 bytes</span>
+            <span class="nf">next-level-cache</span> <span class="o">=</span> <span class="p">&lt;</span><span class="o">&amp;</span>L3<span class="p">&gt;;</span> <span class="c1">// phandle to L3</span>
+        <span class="p">};</span>
+    <span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</section>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="index.html">
+              <img class="logo" src="_static/devicetree-logo.svg" alt="Devicetree 规范 的 Logo"/>
+            </a></p>
+<h1 class="logo"><a href="index.html">Devicetree 规范</a></h1>
+
+
+
+
+
+
+
+
+<h3>导航</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="chapter1-introduction.html">1. 简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chapter2-devicetree-basics.html">2. 设备树</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">3. 设备节点要求</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#base-device-node-types">3.1. 基础设备节点类型</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#root-node">3.2. 根节点</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#aliases-node">3.3. 根节点属性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#memory-node">3.4. /别名节点</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#memory-node-and-uefi">3.4.1. 别名名称的有效字符</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#memory-examples">3.4.2. /memory node</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#reserved-memory-node">3.5. /memory 节点属性</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#reserved-memory-parent-node">3.5.1. /memory 节点和 UEFI</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#reserved-memory-child-nodes">3.5.2. /内存示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#device-node-references-to-reserved-memory">3.5.3. /预留内存节点</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#reserved-memory-and-uefi">3.5.4. /预留内存父节点</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#reserved-memory-example">3.5.5. /预留内存父节点属性</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#chosen-node">3.6. /预留内存/子节点</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#cpus-node-properties">3.7. /预留内存/ 子节点属性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#cpus-cpu-node-properties">3.8. 设备节点引用预留内存</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#general-properties-of-cpus-cpu-nodes">3.8.1. 用于引用预留内存区域的属性</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#tlb-properties">3.8.2. /预留内存和UEFI</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#internal-l1-cache-properties">3.8.3. /预留内存示例</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#example">3.8.4. /chosen Node</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#multi-level-and-shared-cache-nodes-cpus-cpu-l-cache">3.9. /chosen 节点属性</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#id6">3.9.1. /cpus 节点属性</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="chapter4-device-bindings.html">4. 设备绑定</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chapter5-flattened-format.html">5. 扁平化设备树（DTB）格式</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chapter6-source-language.html">6. 设备树源文件（DTS）格式（版本 1）</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="chapter2-devicetree-basics.html" title="上一章"><span class="section-number">2. </span>设备树</a></li>
+      <li>Next: <a href="chapter4-device-bindings.html" title="下一章"><span class="section-number">4. </span>设备绑定</a></li>
+  </ul></li>
+</ul>
+</div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">快速搜索</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="提交" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2016,2017, devicetree.org.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.1</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="_sources/chapter3-devicenodes.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

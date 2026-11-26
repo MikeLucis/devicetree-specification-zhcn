@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>&lt;no title&gt; &#8212; Devicetree 规范 0.4 中文版</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
+    <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="_static/zh-layout.css?v=a2db6251" />
+    <script src="_static/documentation_options.js?v=f9078f17"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/translations.js?v=540d3cec"></script>
+    <link rel="icon" href="_static/devicetree-favicon.png"/>
+    <link rel="search" title="搜索" href="search.html" />
+    <link rel="next" title="&lt;no title&gt;" href="acknowledgements.html" />
+    <link rel="prev" title="设备树规范未知版本" href="index.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <p><strong>Copyright</strong></p>
+<div class="line-block">
+<div class="line">Copyright 2008,2011 Power.org, Inc.</div>
+<div class="line">Copyright 2008,2011 Freescale Semiconductor, Inc.</div>
+<div class="line">Copyright 2008,2011 International Business Machines Corporation.</div>
+<div class="line">Copyright 2016,2017 Linaro, Ltd.</div>
+<div class="line">Copyright 2016-2021 Arm, Ltd.</div>
+</div>
+<p>Linaro 和 devicetree.org 的商标以及 Linaro 和 devicetree.org 的标志及相关标识均为由 Linaro Ltd. 授权的商标和服务标志。实施本文档中的某些内容可能需要获得第三方知识产权许可，包括但不限于专利权。Linaro 及其成员不对该等第三方知识产权的任何或所有权利承担任何责任，也不应被追究此类责任。</p>
+<p>Power Architecture 和 Power.org 的商标以及 Power 和 Power.org 的标志及相关标志均为由 Power.org 授权的商标和服务标志。实施本文档中的某些内容可能需要获得第三方知识产权许可，包括但不限于专利权。Power.org 及其成员不对该等第三方知识产权承担任何责任，也不应被追究任何责任，无论是否识别出这些知识产权。</p>
+<p>本规范按“原样”提供，不附带任何形式的保证，包括但不限于对未侵权、适销性或特定用途适用性的明示或暗示保证。Linaro 或其任何成员均不对任何直接、间接、特殊、惩罚性或后果性损害承担责任，包括但不限于利润损失，即使已被告知此类损害的可能性也是如此。</p>
+<p>关于本文件或其提供条款和条件的问题，请联系以下地址：</p>
+<div class="line-block">
+<div class="line">Linaro, Ltd</div>
+<div class="line">Harston Mill,</div>
+<div class="line">Royston Road,</div>
+<div class="line">Harston CB22 7GG</div>
+<div class="line">Attn: Devicetree.org Board Secretary</div>
+</div>
+<p><strong>License Information</strong></p>
+<p>本文件受 Apache 许可证第 2.0 版（“许可证”）的约束；除非遵守该许可证，否则不得使用此文件。您可以获取许可证副本。</p>
+<p><a class="reference external" href="http://www.apache.org/licenses/LICENSE-2.0">http://www.apache.org/licenses/LICENSE-2.0</a></p>
+<p>除非适用法律要求或书面同意，否则根据许可证分发的软件按“原样”状态分发，不提供任何形式的明示或暗示的保证或条件。具体关于许可证项下许可和限制的具体语言规定，请参阅许可证。</p>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="index.html">
+              <img class="logo" src="_static/devicetree-logo.svg" alt="Devicetree 规范 的 Logo"/>
+            </a></p>
+<h1 class="logo"><a href="index.html">Devicetree 规范</a></h1>
+
+
+
+
+
+
+
+
+<h3>导航</h3>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="chapter1-introduction.html">1. 简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chapter2-devicetree-basics.html">2. 设备树</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chapter3-devicenodes.html">3. 设备节点要求</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chapter4-device-bindings.html">4. 设备绑定</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chapter5-flattened-format.html">5. 扁平化设备树（DTB）格式</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chapter6-source-language.html">6. 设备树源文件（DTS）格式（版本 1）</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="index.html" title="上一章">设备树规范未知版本</a></li>
+      <li>Next: <a href="acknowledgements.html" title="下一章">&lt;no title&gt;</a></li>
+  </ul></li>
+</ul>
+</div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">快速搜索</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="提交" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2016,2017, devicetree.org.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.1</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="_sources/license.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

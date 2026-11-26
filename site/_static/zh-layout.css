@@ -1,0 +1,7 @@
+/* Keep translated tables and source listings within the page. */
+div.body { min-width: 0; }
+table.docutils { width: 100%; table-layout: auto; }
+table.docutils td, table.docutils th { overflow-wrap: anywhere; vertical-align: top; }
+div[class^='highlight'], div.literal-block-wrapper { max-width: 100%; overflow-x: auto; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+img { max-width: 100%; height: auto; }

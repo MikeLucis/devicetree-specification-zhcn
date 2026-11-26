@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>扁平化设备树（DTB）格式 &#8212; Devicetree 规范 0.4 中文版</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
+    <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="_static/zh-layout.css?v=a2db6251" />
+    <script src="_static/documentation_options.js?v=f9078f17"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/translations.js?v=540d3cec"></script>
+    <link rel="icon" href="_static/devicetree-favicon.png"/>
+    <link rel="search" title="搜索" href="search.html" />
+    <link rel="next" title="6. 设备树源文件（DTS）格式（版本 1）" href="chapter6-source-language.html" />
+    <link rel="prev" title="4. 设备绑定" href="chapter4-device-bindings.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="flattened-devicetree-dtb-format">
+<span id="chapter-fdt-structure"></span><h1><span class="section-number">5. </span>扁平化设备树（DTB）格式<a class="headerlink" href="#flattened-devicetree-dtb-format" title="链接到此标题。">¶</a></h1>
+<p>Devicetree Blob（DTB）格式是一种用于编码设备树数据的扁平二进制格式。它用于在不同软件程序之间交换设备树数据。例如，在启动操作系统时，固件会将DTB传递给操作系统内核。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>IEEE1275 开放固件[IEEE1275]未定义 DTB 格式。在大多数符合开放固件标准的平台上，通过调用固件方法来遍历树结构以提取设备树。</p>
+</div>
+<p>DBT格式将设备树数据编码在一个线性、无指针的数据结构中。它由一个小头部（见<a class="reference internal" href="#sect-fdt-header"><span class="std std-numref">节 5.2</span></a>）组成，随后是三个大小可变的部分：内存预留块（见<a class="reference internal" href="#sect-fdt-memory-reservation-block"><span class="std std-numref">节 5.3</span></a>）、结构块（见<a class="reference internal" href="#sect-fdt-structure-block"><span class="std std-numref">节 5.4</span></a>）和字符串块（见<a class="reference internal" href="#sect-fdt-strings-block"><span class="std std-numref">节 5.5</span></a>）。这些部分应按此顺序存在于扁平化的设备树中。因此，当设备树结构被加载到地址处的内存时，其形态将类似于<code class="xref std std-numref docutils literal notranslate"><span class="pre">figure_device_tree_structure</span></code>中的图表（图中的较低地址位于图表的顶部）。</p>
+<figure class="align-default" id="id2">
+<span id="figure-device-tree-structure"></span><div class="graphviz"><img src="_images/graphviz-8c1c59124925f72654c8f593c8cdf1a9bf33f142.png" alt="digraph tree {
+rankdir = LR
+ranksep = &quot;1.5&quot;
+size = &quot;6,8&quot;
+edge [ dir=&quot;none&quot; ]
+node [ shape=&quot;Mrecord&quot; width=&quot;2.5&quot; ]
+
+&quot;node&quot; [ label = &quot;struct fdt_header |
+   (free space) |
+   memory reservation block |
+   (free space) |
+   structure block |
+   (free space) |
+   strings block |
+   (free space)&quot; ]
+}" class="graphviz" /></div>
+<figcaption>
+<p><span class="caption-text">Devicetree .dtb 结构</span><a class="headerlink" href="#id2" title="链接到此图片">¶</a></p>
+</figcaption>
+</figure>
+<p>这些“空闲空间”部分可能不存在，但在某些情况下，为了满足各个块的对齐要求，它们可能是必需的（参见<a class="reference internal" href="#sect-fdt-alignment"><span class="std std-numref">节 5.6</span></a>）。</p>
+<section id="versioning">
+<span id="sect-fdt-versioning"></span><h2><span class="section-number">5.1. </span>版本管理<a class="headerlink" href="#versioning" title="链接到此标题。">¶</a></h2>
+<p>自该格式最初定义以来，已经定义了多个版本的扁平化设备树结构。头部的字段表示版本，这样客户端程序就能判断设备树是否以兼容的格式编码。</p>
+<p>本文档仅描述了格式的第17版。符合DTSpec标准的启动程序应提供第17版或更高版本的设备树，并且应提供与第16版向后兼容的版本的设备树。符合DTSpec标准的客户端程序应接受与第17版向后兼容的任何版本的设备树，也可以接受其他版本。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>该版本指的是设备树的二进制结构，而非其内容。</p>
+</div>
+</section>
+<section id="header">
+<span id="sect-fdt-header"></span><h2><span class="section-number">5.2. </span>头部<a class="headerlink" href="#header" title="链接到此标题。">¶</a></h2>
+<p>设备树的头部布局由以下C结构定义。所有头部字段都是32位整数，以大端格式存储。</p>
+<p><strong>Flattened Devicetree Header Fields</strong></p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">fdt_header</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">magic</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">totalsize</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">off_dt_struct</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">off_dt_strings</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">off_mem_rsvmap</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">version</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">last_comp_version</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">boot_cpuid_phys</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">size_dt_strings</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">size_dt_struct</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<dl class="simple">
+<dt><code class="docutils literal notranslate"><span class="pre">magic</span></code></dt><dd><p>该字段应包含值 0xd00dfeed（大端序）。</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">totalsize</span></code></dt><dd><p>此字段应包含设备树数据结构的总字节大小。该大小应包括结构的所有部分：头部、内存预留块、结构块和字符串块，以及这些块之间的任何空闲空间或最后一个块之后的空间。</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">off_dt_struct</span></code></dt><dd><p>此字段应包含结构块在字节偏移量上的位置（参见<a class="reference internal" href="#sect-fdt-structure-block"><span class="std std-numref">节 5.4</span></a>），从头部开始计算。</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">off_dt_strings</span></code></dt><dd><p>此字段应包含字符串块在字节偏移量上的数值（参见<a class="reference internal" href="#sect-fdt-strings-block"><span class="std std-numref">节 5.5</span></a>），从头部开始计算。</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">off_mem_rsvmap</span></code></dt><dd><p>此字段应包含内存预留块（参见<a class="reference internal" href="#sect-fdt-memory-reservation-block"><span class="std std-numref">节 5.3</span></a>）的字节偏移量，从头部开始计算。</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">version</span></code></dt><dd><p>此字段应包含设备树数据结构的版本。如果按照本文档中定义的格式使用该数据结构，则版本为17。某些DTSpec启动程序可能提供较新版本的设备树，在这种情况下，此字段应包含该版本详细说明所在文档中规定的版本号。</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">last_comp_version</span></code></dt><dd><p>该字段应包含当前使用的设备树数据结构的最低版本，且该版本具有向后兼容性。因此，对于本文档中定义的结构（版本 17），该字段应包含 16，因为版本 17 与版本 16 兼容，但与更早的版本不兼容。
+<a class="reference internal" href="#sect-fdt-versioning"><span class="std std-numref">节 5.1</span></a>, a DTSpec 启动程序应提供格式与版本 16 向后兼容的设备树，因此该字段始终应包含 16。</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">boot_cpuid_phys</span></code></dt><dd><p>此字段应包含系统启动CPU的物理ID。该ID应与设备树中该CPU节点在<code class="docutils literal notranslate"><span class="pre">reg</span></code>属性中给出的物理ID相同。</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">size_dt_strings</span></code></dt><dd><p>此字段应包含设备树 blob中字符串块部分的长度（以字节为单位）。</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">size_dt_struct</span></code></dt><dd><p>此字段应包含设备树 blob中结构块部分的长度（以字节为单位）。</p>
+</dd>
+</dl>
+</section>
+<section id="memory-reservation-block">
+<span id="sect-fdt-memory-reservation-block"></span><h2><span class="section-number">5.3. </span>内存预留块<a class="headerlink" href="#memory-reservation-block" title="链接到此标题。">¶</a></h2>
+<section id="purpose">
+<h3><span class="section-number">5.3.1. </span>目的<a class="headerlink" href="#purpose" title="链接到此标题。">¶</a></h3>
+<p>该<em>memory reservation block</em>为客户端程序提供了物理内存中那些被标记为 <em>reserved</em>的区域的列表，即这些区域不得用于常规的内存分配。它的作用是保护关键数据结构不被客户端程序覆盖重写。例如，在某些配备IOMMU的系统上，由DTSpec启动程序初始化的TCE（翻译控制条目）表就需要以这种方式进行保护。同样，客户端程序运行期间使用的任何启动程序代码或数据也需要被预留（例如，Open Firmware平台上的RTAS）。虽然DTSpec不要求启动程序提供此类运行时组件，但也不禁止实现者作为扩展来提供这些组件。</p>
+<p>更具体地说，客户端程序不得访问预留区域中的内存，除非启动程序提供的其他信息明确指示其可以这样做。此时，客户端程序可以按照指定方式访问预留内存的该部分。启动程序可以用来向客户端程序指示预留内存的具体用途的方法可能出现在本文档中、其可选扩展文件中或特定于平台的文档中。</p>
+<p>由启动程序提供的保留区域可能包含，但并非必须包含设备树数据块本身。客户端程序应确保在使用该数据结构之前不会覆盖它，无论其是否位于保留区域内。</p>
+<p>任何在内存节点中声明、由启动程序访问或在客户端程序进入后由启动程序导致被访问的内存，都必须保留。这种访问方式的例子包括（例如，通过无保护虚拟页面进行的推测性内存读取）。</p>
+<p>此要求是必要的，因为未被预留的任何内存都可能被客户端程序以任意的存储属性访问。</p>
+<p>任何由启动程序发起或导致的对保留内存的访问，都必须以“禁止缓存且需要内存同步”（即 WIMG = 0bx01x）的方式执行；对于 Book III-S 实现方式，还必须以“不需要全写模式”（即 WIMG = 0b001x）的方式执行。此外，如果支持 VLE 存储属性，则所有对保留内存的访问都必须以 VLE=0 的方式执行。</p>
+<p>此要求是必要的，因为客户端程序被允许映射存储属性为“不要求全写”（not Write Through Required）、“不禁止缓存”（not Caching Inhibited）以及“需要内存一致性”（Memory Coherence Required，即 WIMG = 0b001x）的内存，并且在支持的情况下 VLE=0。客户端程序可以使用包含预留内存的大虚拟页。但是，客户端程序不得修改预留内存，因此启动程序可以执行对预留内存的访问操作，满足不要求全写的要求，前提是该存储属性的冲突值在架构上是被允许的。</p>
+</section>
+<section id="format">
+<h3><span class="section-number">5.3.2. </span>格式<a class="headerlink" href="#format" title="链接到此标题。">¶</a></h3>
+<p>内存预留块由一系列64位大端序整数对组成，每对都用以下C结构表示。</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="nc">fdt_reserve_entry</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">address</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint64_t</span><span class="w"> </span><span class="n">size</span><span class="p">;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>每对数据包含预留内存区域的物理地址和字节大小。这些区域不得相互重叠。预留块列表以一条地址和大小均为 0 的条目结束。请注意，地址和大小值始终为 64 位。在 32 位 CPU 上，该值的后 32 位会被忽略。</p>
+<p>内存预留块中的每个 uint64_t，以及整个内存预留块，都应位于设备树二进制文件开头的8字节对齐偏移位置（参见<a class="reference internal" href="#sect-fdt-alignment"><span class="std std-numref">节 5.6</span></a>）。</p>
+</section>
+<section id="memory-reservation-block-and-uefi">
+<h3><span class="section-number">5.3.3. </span>内存预留块与 UEFI<a class="headerlink" href="#memory-reservation-block-and-uefi" title="链接到此标题。">¶</a></h3>
+<p>与<code class="docutils literal notranslate"><span class="pre">/reserved-memory</span></code>节点（<a class="reference internal" href="chapter3-devicenodes.html#sect-reserved-memory-uefi"><span class="std std-numref">节 3.5.4</span></a>）类似，通过<a class="reference internal" href="references.html#uefi" id="id1"><span>[UEFI]</span></a>条目进行启动时，必须也在通过GetMemoryMap()获得的系统内存映射中列出内存预留块条目，以防止UEFI应用程序进行分配。这些内存预留块条目的类型应标注为<code class="docutils literal notranslate"><span class="pre">EfiReservedMemoryType</span></code>。</p>
+</section>
+</section>
+<section id="structure-block">
+<span id="sect-fdt-structure-block"></span><h2><span class="section-number">5.4. </span>结构块<a class="headerlink" href="#structure-block" title="链接到此标题。">¶</a></h2>
+<p>该结构块描述了设备树本身的结构和内容。它由一系列包含数据的标记组成，具体描述如下。这些标记被组织成线性树状结构，具体描述如下。</p>
+<p>结构块中的每个令牌，以及整个结构块本身，都应位于设备树文件开头的4字节对齐偏移位置（参见<a class="reference internal" href="#sect-fdt-alignment"><span class="std std-numref">节 5.6</span></a>）。</p>
+<section id="lexical-structure">
+<span id="sect-fdt-lexical-structure"></span><h3><span class="section-number">5.4.1. </span>词汇结构<a class="headerlink" href="#lexical-structure" title="链接到此标题。">¶</a></h3>
+<p>该结构块由一系列组件组成，每个组件都以一个标记开头，即一个大端格式的32位整数。某些标记后面还跟着额外数据，其格式由标记的值决定。所有标记都必须对齐在32位的边界上，这可能需要在前一个标记的数据之后插入填充字节（值为0x0）。</p>
+<p>这五种令牌类型如下：</p>
+<dl>
+<dt><code class="docutils literal notranslate"><span class="pre">FDT_BEGIN_NODE</span></code> (0x00000001)</dt><dd><p>FDT_BEGIN_NODE 标记表示节点表示的开始。其后应跟随节点的单位名称作为额外数据。该名称以空字符结尾的字符串形式存储，并应包含单位地址（参见 <a class="reference internal" href="chapter2-devicetree-basics.html#sect-node-names"><span class="std std-numref">节 2.2.1</span></a>），如果有的话。在节点名称之后，如有需要对齐的话，会跟着零填充字节，然后才是下一个标记，该标记可以是任何标记，除了 FDT_END。</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">FDT_END_NODE</span></code> (0x00000002)</dt><dd><p>FDT_END_NODE 标记表示节点表示的结束。此标记没有额外数据；因此，紧接着就是下一个标记，该标记可以是除 FDT_PROP 之外的任何标记。</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">FDT_PROP</span></code> (0x00000003)</dt><dd><p>FDT_PROP 标记标志着设备树中某个属性的表示开始。其后会跟随描述该属性的一些额外数据。这些数据首先包括以以下 C 结构表示的属性长度和名称：</p>
+<div class="highlight-c notranslate"><div class="highlight"><pre><span></span><span class="k">struct</span><span class="w"> </span><span class="p">{</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">len</span><span class="p">;</span>
+<span class="w">    </span><span class="kt">uint32_t</span><span class="w"> </span><span class="n">nameoff</span><span class="p">;</span>
+<span class="p">}</span>
+</pre></div>
+</div>
+<p>该结构中的两个字段都是32位大端字节序整数。</p>
+<ul class="simple">
+<li><p>len 表示属性值的长度，单位为字节（该值为零则表示空属性，详见 <a class="reference internal" href="chapter2-devicetree-basics.html#sect-property-values"><span class="std std-numref">节 2.2.4.2</span></a>）。</p></li>
+<li><p>nameoff 提供了字符串块中的偏移量（参见 <a class="reference internal" href="#sect-fdt-strings-block"><span class="std std-numref">节 5.5</span></a>），在该位置，属性的名称被存储为以空字符结尾的字符串。</p></li>
+</ul>
+<p>在此结构之后，属性值以长度为 len 的字节字符串形式给出。该值后面会跟随零填充字节（如有必要），以便与下一个 32 位边界对齐，然后才是下一个标记，该标记可以是除 FDT_END 之外的任何标记。</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">FDT_NOP</span></code> (0x00000004)</dt><dd><p>FDT_NOP标记将被任何解析设备树的程序忽略。该标记没有额外数据；因此，它后面紧接着是下一个标记，这个标记可以是任何有效的标记。树中的属性或节点定义可以通过使用FDT_NOP标记来覆盖，从而将其从树中移除，而无需移动设备树二进制文件中树的其他部分。</p>
+</dd>
+<dt><code class="docutils literal notranslate"><span class="pre">FDT_END</span></code> (0x00000009)</dt><dd><p>FDT_END标记表示结构块的结束。只能有一个FDT_END标记，且它必须是该结构块中的最后一个标记。它没有额外数据；因此，FDT_END标记之后的字节与结构块起始位置的偏移量相等，其数值等于设备树文件头中size_dt_struct字段的值。</p>
+</dd>
+</dl>
+</section>
+<section id="tree-structure">
+<h3><span class="section-number">5.4.2. </span>树形结构<a class="headerlink" href="#tree-structure" title="链接到此标题。">¶</a></h3>
+<p>设备树结构以线性树的形式表示：每个节点的表示始于 FDTBEGINNode 标记，结束于 FDTENDNode 标记。节点的属性和子节点（如有）在 FDTENDNode 之前表示，因此这些子节点的 FDTBEGINNode 和 FDTENDNode 标记会嵌套在其父节点的标记内部。</p>
+<p>整个结构块由根节点的表示形式组成（该表示形式包含所有其他节点的表示形式），随后是 FDT_END 标记，用于标识整个结构块的结束。</p>
+<p>更确切地说，每个节点的表示由以下组件组成：</p>
+<ul>
+<li><p>（可选）任意数量的 FDT_NOP 令牌</p></li>
+<li><p>FDT_BEGIN_NODE 令牌</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>节点的名称，以空字符结尾的字符串形式</p></li>
+<li><p>[将填充字节归零以对齐到 4 字节边界]</p></li>
+</ul>
+</div></blockquote>
+</li>
+<li><p>对于节点的每个属性：</p>
+<blockquote>
+<div><ul>
+<li><p>（可选）任意数量的 FDT_NOP 令牌</p></li>
+<li><p>FDT_PROP 令牌</p>
+<blockquote>
+<div><ul class="simple">
+<li><p>如 <a class="reference internal" href="#sect-fdt-lexical-structure"><span class="std std-numref">节 5.4.1</span></a> 中给出的属性信息</p></li>
+<li><p>[将填充字节归零以对齐到 4 字节边界]</p></li>
+</ul>
+</div></blockquote>
+</li>
+</ul>
+</div></blockquote>
+</li>
+<li><p>以该格式表示所有子节点。</p></li>
+<li><p>（可选）任意数量的 FDT_NOP 令牌</p></li>
+<li><p>FDT_END_NODE 令牌</p></li>
+</ul>
+<p>请注意，此过程要求特定节点的所有属性定义必须先于该节点的任何子节点定义。虽然如果属性和子节点混合在一起的话，结构就不会变得模糊不清，但这一要求使得需要处理扁平树结构的代码变得更加简单。</p>
+</section>
+</section>
+<section id="strings-block">
+<span id="sect-fdt-strings-block"></span><h2><span class="section-number">5.5. </span>字符串块<a class="headerlink" href="#strings-block" title="链接到此标题。">¶</a></h2>
+<p>字符串块包含代表树中使用的所有属性名称的字符串。这些以空字符结尾的字符串在此部分被简单地连接在一起，并在结构块中通过指向字符串块的偏移量来引用。</p>
+<p>字符串块没有对齐约束，可以出现在设备树文件开头的任意位置。</p>
+</section>
+<section id="alignment">
+<span id="sect-fdt-alignment"></span><h2><span class="section-number">5.6. </span>对齐方式<a class="headerlink" href="#alignment" title="链接到此标题。">¶</a></h2>
+<p>设备树二进制文件应位于8字节对齐的地址处。为了保持32位机器的向后兼容性，某些软件支持4字节对齐，但这不符合DTS规范。</p>
+<p>为了在不进行未对齐内存访问的情况下使用内存预留块和结构块中的数据，这些数据必须位于适当对齐的内存地址上。具体来说，内存预留块应对齐到8字节边界，而结构块则应对齐到4字节边界。</p>
+<p>此外，整个设备树块可以重新定位，而不会破坏子块的排列顺序。</p>
+<p>如前几节所述，结构块和字符串块应从设备树数据块的起始位置具有对齐的偏移量。为确保这些块在内存中的对齐，只需确保整个设备树加载到与所有子块中最大对齐边界（即 8 字节边界）对齐的地址即可。符合 DTSpec 标准的启动程序应在将其传递给客户端程序之前，将设备树数据块加载到该对齐地址处。如果 DTSpec 客户端程序在内存中重新定位设备树数据块，应仅将其移动到另一个 8 字节对齐的地址。</p>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="index.html">
+              <img class="logo" src="_static/devicetree-logo.svg" alt="Devicetree 规范 的 Logo"/>
+            </a></p>
+<h1 class="logo"><a href="index.html">Devicetree 规范</a></h1>
+
+
+
+
+
+
+
+
+<h3>导航</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="chapter1-introduction.html">1. 简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chapter2-devicetree-basics.html">2. 设备树</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chapter3-devicenodes.html">3. 设备节点要求</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chapter4-device-bindings.html">4. 设备绑定</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">5. 扁平化设备树（DTB）格式</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#versioning">5.1. 版本管理</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#header">5.2. 头部</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#memory-reservation-block">5.3. 内存预留块</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#purpose">5.3.1. 目的</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#format">5.3.2. 格式</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#memory-reservation-block-and-uefi">5.3.3. 内存预留块与 UEFI</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#structure-block">5.4. 结构块</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#lexical-structure">5.4.1. 词汇结构</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#tree-structure">5.4.2. 树形结构</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#strings-block">5.5. 字符串块</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#alignment">5.6. 对齐方式</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="chapter6-source-language.html">6. 设备树源文件（DTS）格式（版本 1）</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="chapter4-device-bindings.html" title="上一章"><span class="section-number">4. </span>设备绑定</a></li>
+      <li>Next: <a href="chapter6-source-language.html" title="下一章"><span class="section-number">6. </span>设备树源文件（DTS）格式（版本 1）</a></li>
+  </ul></li>
+</ul>
+</div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">快速搜索</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="提交" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2016,2017, devicetree.org.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.1</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="_sources/chapter5-flattened-format.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

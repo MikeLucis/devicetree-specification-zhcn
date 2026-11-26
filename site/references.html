@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>&lt;no title&gt; &#8212; Devicetree 规范 0.4 中文版</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
+    <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="_static/zh-layout.css?v=a2db6251" />
+    <script src="_static/documentation_options.js?v=f9078f17"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/translations.js?v=540d3cec"></script>
+    <link rel="icon" href="_static/devicetree-favicon.png"/>
+    <link rel="search" title="搜索" href="search.html" />
+    <link rel="prev" title="6. 设备树源文件（DTS）格式（版本 1）" href="chapter6-source-language.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <div role="list" class="citation-list">
+<div class="citation" id="ieee1275" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>IEEE1275<span class="fn-bracket">]</span></span>
+<p><em>Boot (Initialization Configuration) Firmware: Core Requirements
+and Practices</em>, 1994, This is the core standard (also known as IEEE
+1275) that defines the devicetree concept adopted by the DTSpec and
+ePAPR. It is available from Global Engineering (<a class="reference external" href="http://global.ihs.com/">http://global.ihs.com/</a>).</p>
+</div>
+<div class="citation" id="b7" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>b7<span class="fn-bracket">]</span></span>
+<p><em>Open Firmware Recommended Practice: Interrupt Mapping</em>, Version
+0.9, Open Firmware Working Group, 1996
+(<a class="reference external" href="http://devicetree.org/open-firmware/practice/imap/imap0_9d.pdf">http://devicetree.org/open-firmware/practice/imap/imap0_9d.pdf</a>)</p>
+</div>
+<div class="citation" id="chrp" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>CHRP<span class="fn-bracket">]</span></span>
+<p><em>PowerPC Microprocessor Common Hardware Reference Platform
+(CHRP) Binding</em>, Version 1.8, Open Firmware Working Group, 1998
+(<a class="reference external" href="http://devicetree.org/open-firmware/bindings/chrp/chrp1_8a.ps">http://devicetree.org/open-firmware/bindings/chrp/chrp1_8a.ps</a>). This
+document specifies the properties for Open PIC-compatible interrupt
+controllers.</p>
+</div>
+<div class="citation" id="papr" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>PAPR<span class="fn-bracket">]</span></span>
+<p><em>Power.org Standard for Power Architecture Platform
+Requirements</em>, power.org</p>
+</div>
+<div class="citation" id="b18" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>b18<span class="fn-bracket">]</span></span>
+<p><em>The Open Programmable Interrupt Controller (PIC) Register
+Interface Specification Revision 1.2</em>, AMD and Cyrix, October 1995</p>
+</div>
+<div class="citation" id="epapr" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>EPAPR<span class="fn-bracket">]</span></span>
+<p><em>Power.org Standard for Embedded Power Architecture
+Platform Requirements</em>, power.org, 2011,
+<a class="reference external" href="https://www.power.org/documentation/power-org-standard-for-embedded-power-architecture-platform-requirements-epapr-v1-1-2/">https://www.power.org/documentation/power-org-standard-for-embedded-power-architecture-platform-requirements-epapr-v1-1-2/</a></p>
+</div>
+<div class="citation" id="uefi" role="doc-biblioentry">
+<span class="label"><span class="fn-bracket">[</span>UEFI<span class="fn-bracket">]</span></span>
+<p><a class="reference external" href="https://uefi.org/sites/default/files/resources/UEFI_Spec_2_8_A_Feb14.pdf">Unified Extensable Firmware Interface Specification v2.8 Errata A</a>,
+February 2020, <a class="reference external" href="http://www.uefi.org">UEFI Forum</a></p>
+</div>
+</div>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="index.html">
+              <img class="logo" src="_static/devicetree-logo.svg" alt="Devicetree 规范 的 Logo"/>
+            </a></p>
+<h1 class="logo"><a href="index.html">Devicetree 规范</a></h1>
+
+
+
+
+
+
+
+
+<h3>导航</h3>
+<ul>
+<li class="toctree-l1"><a class="reference internal" href="chapter1-introduction.html">1. 简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chapter2-devicetree-basics.html">2. 设备树</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chapter3-devicenodes.html">3. 设备节点要求</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chapter4-device-bindings.html">4. 设备绑定</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chapter5-flattened-format.html">5. 扁平化设备树（DTB）格式</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chapter6-source-language.html">6. 设备树源文件（DTS）格式（版本 1）</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="chapter6-source-language.html" title="上一章"><span class="section-number">6. </span>设备树源文件（DTS）格式（版本 1）</a></li>
+  </ul></li>
+</ul>
+</div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">快速搜索</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="提交" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2016,2017, devicetree.org.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.1</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="_sources/references.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

@@ -1,0 +1,1248 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>设备树 &#8212; Devicetree 规范 0.4 中文版</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
+    <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="_static/zh-layout.css?v=a2db6251" />
+    <script src="_static/documentation_options.js?v=f9078f17"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/translations.js?v=540d3cec"></script>
+    <link rel="icon" href="_static/devicetree-favicon.png"/>
+    <link rel="search" title="搜索" href="search.html" />
+    <link rel="next" title="3. 设备节点要求" href="chapter3-devicenodes.html" />
+    <link rel="prev" title="1. 简介" href="chapter1-introduction.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="the-devicetree">
+<span id="chapter-devicetree"></span><h1><span class="section-number">2. </span>设备树<a class="headerlink" href="#the-devicetree" title="链接到此标题。">¶</a></h1>
+<section id="overview">
+<h2><span class="section-number">2.1. </span>概述<a class="headerlink" href="#overview" title="链接到此标题。">¶</a></h2>
+<p>DTSpec 指定了一种称为“设备树”的结构。 <em>devicetree</em> 用于描述系统硬件。启动程序将设备树加载到客户端程序的内存中，并将指向设备树的指针传递给客户端。</p>
+<p>本章描述了设备树的逻辑结构，并规定了用于描述设备节点的基础属性集。<a class="reference internal" href="chapter3-devicenodes.html#chapter-device-node-requirements"><span class="std std-numref">Chapter 3</span></a> 指定了符合 DTSpec 标准的设备树所需的某些设备节点。<a class="reference internal" href="chapter4-device-bindings.html#chapter-device-bindings"><span class="std std-numref">Chapter 4</span></a> 描述了 DTSpec 定义的设备绑定——即表示特定设备类型或类别的要求。<a class="reference internal" href="chapter5-flattened-format.html#chapter-fdt-structure"><span class="std std-numref">Chapter 5</span></a> 描述了设备树的内存编码方式。</p>
+<p>设备树是一种树状数据结构，其节点用于描述系统中的各种设备。每个节点都包含描述所表示设备特性的属性/值对。除了根节点没有父节点外，每个节点都恰好有一个父节点。</p>
+<p>在此上下文中，设备可以是实际的硬件设备，例如 UART。它也可以是硬件设备的一部分，例如 TPM 中的随机数生成器。它也可能是通过虚拟化提供的设备，例如提供对连接到远程 CPU 的 I2C 设备访问权限的协议。设备可能包括由运行在更高特权级别或远程处理器上的固件实现的功能。设备树中的节点不要求是物理硬件设备，但通常它们与物理硬件设备有一定的关联性。节点的设计不应针对特定操作系统或项目而定制，它们应描述的是任何操作系统或项目都可以实现的内容。</p>
+<p>设备树通常用于描述那些无法被客户端程序动态检测到的设备。例如，PCI架构使得客户端能够探测并识别连接的设备，因此可能不需要使用描述PCI设备的设备树节点。然而，在系统中，设备节点通常用于描述PCI主机桥设备。如果通过探测无法检测到该桥设备，则需要使用该节点，否则则可选。此外，引导加载程序可能会进行PCI探测，并产生包含其扫描结果的设备树，以便传递给操作系统。</p>
+<p><strong>Example</strong></p>
+<p><code class="xref std std-numref docutils literal notranslate"><span class="pre">example-simple-devicetree</span></code>展示了一种简单的设备树的示例表示形式，该树已经足够完整，可以启动一个简单的操作系统。其中描述了平台类型、CPU、内存以及单个UART。每个设备节点都显示了其属性及其值。</p>
+<figure class="align-default" id="id3">
+<span id="example-simple-devicetree"></span><div class="graphviz"><img src="_images/graphviz-2c7b331e6f0c1cfad4cf0d5f764c319f0afc1b24.png" alt="digraph tree {
+rankdir = LR;
+ranksep = equally;
+size = &quot;6,8&quot;
+node [ shape=&quot;Mrecord&quot;; width=&quot;3.5&quot;; fontname = Courier; ];
+
+&quot;/&quot; [ label = &quot;\N |
+model=\&quot;fsl,mpc8572ds\&quot;\l
+compatible=\&quot;fsl,mpc8572ds\&quot;\l
+#address-cells=\&lt;1\&gt;\l
+#size-cells=\&lt;1\&gt;\l&quot;]
+
+&quot;cpus&quot; [ label=&quot;\N |
+#address-cells=\&lt;1\&gt;\l
+#size-cells=\&lt;0\&gt;\l&quot;]
+
+&quot;cpu&#64;0&quot; [ label=&quot;\N |
+device_type=\&quot;cpu\&quot;\l
+reg=\&lt;0\&gt;\l
+timebase-frequency=\&lt;825000000\&gt;\l
+clock-frequency=\&lt;825000000\&gt;\l&quot;]
+
+&quot;cpu&#64;1&quot; [ label=&quot;\N |
+device_type=\&quot;cpu\&quot;\l
+reg=\&lt;1\&gt;\l
+timebase-frequency=\&lt;825000000\&gt;\l
+clock-frequency=\&lt;825000000\&gt;\l&quot;]
+
+&quot;memory&#64;0&quot; [ label=&quot;\N |
+device_type=\&quot;memory\&quot;\l
+reg=\&lt;0 0x20000000\&gt;\l&quot;]
+
+&quot;uart&#64;fe001000&quot; [ label=&quot;\N |
+compatible=\&quot;ns16550\&quot;\l
+reg=\&lt;0xfe001000 0x100\&gt;\l&quot;]
+
+&quot;chosen&quot; [ label=&quot;\N |
+bootargs=\&quot;root=/dev/sda2\&quot;\l&quot;]
+
+&quot;aliases&quot; [ label=&quot;\N |
+serial0=\&quot;/uart&#64;fe001000\&quot;\l&quot;]
+
+&quot;/&quot;:e    -&gt; &quot;cpus&quot;:w
+&quot;cpus&quot;:e -&gt; &quot;cpu&#64;0&quot;:w
+&quot;cpus&quot;:e -&gt; &quot;cpu&#64;1&quot;:w
+&quot;/&quot;:e    -&gt; &quot;memory&#64;0&quot;:w
+&quot;/&quot;:e    -&gt; &quot;uart&#64;fe001000&quot;:w
+&quot;/&quot;:e    -&gt; &quot;chosen&quot;:w
+&quot;/&quot;:e    -&gt; &quot;aliases&quot;:w
+}" class="graphviz" /></div>
+<figcaption>
+<p><span class="caption-text">设备树示例</span><a class="headerlink" href="#id3" title="链接到此图片">¶</a></p>
+</figcaption>
+</figure>
+</section>
+<section id="devicetree-structure-and-conventions">
+<h2><span class="section-number">2.2. </span>设备树结构与约定<a class="headerlink" href="#devicetree-structure-and-conventions" title="链接到此标题。">¶</a></h2>
+<section id="node-names">
+<span id="sect-node-names"></span><h3><span class="section-number">2.2.1. </span>节点名称<a class="headerlink" href="#node-names" title="链接到此标题。">¶</a></h3>
+<section id="node-name-requirements">
+<h4><span class="section-number">2.2.1.1. </span>节点名称要求<a class="headerlink" href="#node-name-requirements" title="链接到此标题。">¶</a></h4>
+<p>设备树中的每个节点都按照以下惯例命名：</p>
+<blockquote>
+<div><p><code class="docutils literal notranslate"><span class="pre">node-name&#64;unit-address</span></code></p>
+</div></blockquote>
+<p>该<em>node-name</em>组件指定了节点的名称。其长度应为 1 到 31 个字符，且完全由 <code class="xref std std-numref docutils literal notranslate"><span class="pre">node-name-characters</span></code>中的字符组成。</p>
+<span id="node-name-characters"></span><table class="docutils align-default" id="id4">
+<caption><span class="caption-text">节点名称的有效字符</span><a class="headerlink" href="#id4" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>字符</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0-9</span></code></p></td>
+<td><p>数字</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">a-z</span></code></p></td>
+<td><p>小写字母</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">A-Z</span></code></p></td>
+<td><p>大写字母</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">,</span></code></p></td>
+<td><p>逗号</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">.</span></code></p></td>
+<td><p>周期</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">_</span></code></p></td>
+<td><p>下划线</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">+</span></code></p></td>
+<td><p>加号</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">-</span></code></p></td>
+<td><p>dash</p></td>
+</tr>
+</tbody>
+</table>
+<p>该<em>node-name</em>应以小写或大写字符开头，并应描述设备的一般类别。</p>
+<p>名称中的<em>unit-address</em>组件特定于节点所在的总线类型。它由<code class="xref std std-numref docutils literal notranslate"><span class="pre">node-name-characters</span></code>中字符集中的一个或多个ASCII字符组成。单元地址必须与节点<em>reg</em>属性中指定的第一个地址匹配。如果节点没有<em>reg</em>属性，则必须省略<em>&#64;unit-address</em>，而仅使用<em>node-name</em>来区分该节点与树中同一层级的其他节点。特定总线的绑定可能会对<em>reg</em>和<em>unit-address</em>的格式提出额外的、更具体的要求。</p>
+<p>在…的情况下 <em>node-name</em> 没有 <em>&#64;unit-address</em> 这个 <em>node-name</em> 必须与其树结构中同一层级上的任何属性名称都不同。</p>
+<p>根节点没有节点名称或单元地址。它通过一个正斜杠（/）来标识。</p>
+<figure class="align-default" id="id5">
+<span id="example-nodenames"></span><div class="graphviz"><img src="_images/graphviz-31f6b02fef88aa825e5018604d7d91f93338d4dc.png" alt="digraph tree {
+rankdir = LR;
+ranksep = equally;
+size = &quot;6,8&quot;
+node [ shape=&quot;Mrecord&quot;; width=&quot;2.5&quot;; fontname = Courier; ];
+
+&quot;/&quot;:e    -&gt; &quot;cpus&quot;:w
+&quot;cpus&quot;:e -&gt; &quot;cpu&#64;0&quot;:w
+&quot;cpus&quot;:e -&gt; &quot;cpu&#64;1&quot;:w
+&quot;/&quot;:e    -&gt; &quot;memory&#64;0&quot;:w
+&quot;/&quot;:e    -&gt; &quot;uart&#64;fe001000&quot;:w
+&quot;/&quot;:e    -&gt; &quot;ethernet&#64;fe002000&quot;:w
+&quot;/&quot;:e    -&gt; &quot;ethernet&#64;fe003000&quot;:w
+}" class="graphviz" /></div>
+<figcaption>
+<p><span class="caption-text">节点名称示例</span><a class="headerlink" href="#id5" title="链接到此图片">¶</a></p>
+</figcaption>
+</figure>
+<p>在 <code class="xref std std-numref docutils literal notranslate"><span class="pre">example-nodenames</span></code>:</p>
+<ul class="simple">
+<li><p>名为 <code class="docutils literal notranslate"><span class="pre">cpu</span></code> 的节点通过其单位地址值 0 和 1 来区分。</p></li>
+<li><p>名为 <code class="docutils literal notranslate"><span class="pre">ethernet</span></code> 的节点通过其单位地址值 <code class="docutils literal notranslate"><span class="pre">fe002000</span></code> 和 <code class="docutils literal notranslate"><span class="pre">fe003000</span></code> 进行区分。</p></li>
+</ul>
+</section>
+</section>
+<section id="generic-names-recommendation">
+<h3><span class="section-number">2.2.2. </span>通用名称建议<a class="headerlink" href="#generic-names-recommendation" title="链接到此标题。">¶</a></h3>
+<p>节点的名称应具有一定的通用性，反映设备的功能而非其具体的编程模型。如果合适的话，名称应选择以下选项之一：</p>
+<table class="hlist"><tr><td><ul class="simple">
+<li><p>adc</p></li>
+<li><p>加速度计</p></li>
+<li><p>空气污染传感器</p></li>
+<li><p>atm</p></li>
+<li><p>音频编解码器</p></li>
+<li><p>音频控制器</p></li>
+<li><p>背光</p></li>
+<li><p>蓝牙</p></li>
+<li><p>总线</p></li>
+<li><p>缓存控制器</p></li>
+<li><p>相机</p></li>
+<li><p>可以</p></li>
+<li><p>充电器</p></li>
+<li><p>时钟</p></li>
+<li><p>时钟控制器</p></li>
+<li><p>co2-sensor</p></li>
+<li><p>紧凑型闪存</p></li>
+<li><p>cpu</p></li>
+<li><p>cpus</p></li>
+<li><p>crypto</p></li>
+<li><p>磁盘</p></li>
+<li><p>显示</p></li>
+<li><p>display-controller</p></li>
+<li><p>dma-控制器</p></li>
+<li><p>dsi</p></li>
+<li><p>dsp</p></li>
+<li><p>eeprom</p></li>
+<li><p>efuse</p></li>
+<li><p>端点</p></li>
+<li><p>以太网</p></li>
+<li><p>ethernet-phy</p></li>
+<li><p>fdc</p></li>
+<li><p>闪存</p></li>
+<li><p>gnss</p></li>
+<li><p>gpio</p></li>
+</ul>
+</td><td><ul class="simple">
+<li><p>GPU</p></li>
+<li><p>陀螺仪</p></li>
+<li><p>HDMI</p></li>
+<li><p>hwlock</p></li>
+<li><p>i2c</p></li>
+<li><p>i2c-mux</p></li>
+<li><p>ide</p></li>
+<li><p>中断控制器</p></li>
+<li><p>iommu</p></li>
+<li><p>ISA</p></li>
+<li><p>键盘</p></li>
+<li><p>键</p></li>
+<li><p>键</p></li>
+<li><p>lcd-控制器</p></li>
+<li><p>led</p></li>
+<li><p>LEDs</p></li>
+<li><p>led-控制器</p></li>
+<li><p>光敏传感器</p></li>
+<li><p>lora</p></li>
+<li><p>磁力计</p></li>
+<li><p>邮箱</p></li>
+<li><p>mdio</p></li>
+<li><p>内存</p></li>
+<li><p>内存控制器</p></li>
+<li><p>mmc</p></li>
+<li><p>mmc-slot</p></li>
+<li><p>鼠标</p></li>
+<li><p>nand-控制器</p></li>
+<li><p>nvram</p></li>
+<li><p>振荡器</p></li>
+<li><p>并行</p></li>
+<li><p>pc-card</p></li>
+<li><p>pci</p></li>
+<li><p>pcie</p></li>
+</ul>
+</td><td><ul class="simple">
+<li><p>phy</p></li>
+<li><p>pinctrl</p></li>
+<li><p>pmic</p></li>
+<li><p>pmu</p></li>
+<li><p>端口</p></li>
+<li><p>端口</p></li>
+<li><p>电源监控</p></li>
+<li><p>pwm</p></li>
+<li><p>调节器</p></li>
+<li><p>reset-controller</p></li>
+<li><p>rng</p></li>
+<li><p>rtc</p></li>
+<li><p>SATA</p></li>
+<li><p>scsi</p></li>
+<li><p>串行</p></li>
+<li><p>声音</p></li>
+<li><p>spi</p></li>
+<li><p>spmi</p></li>
+<li><p>SRAM-控制器</p></li>
+<li><p>ssi-控制器</p></li>
+<li><p>syscon</p></li>
+<li><p>温度传感器</p></li>
+<li><p>计时器</p></li>
+<li><p>触摸屏</p></li>
+<li><p>tpm</p></li>
+<li><p>ufshc</p></li>
+<li><p>usb</p></li>
+<li><p>usb-hub</p></li>
+<li><p>usb-phy</p></li>
+<li><p>振动器</p></li>
+<li><p>视频编解码器</p></li>
+<li><p>vme</p></li>
+<li><p>看门狗</p></li>
+<li><p>Wi-Fi</p></li>
+</ul>
+</td></tr></table>
+</section>
+<section id="path-names">
+<h3><span class="section-number">2.2.3. </span>路径名称<a class="headerlink" href="#path-names" title="链接到此标题。">¶</a></h3>
+<p>设备树中的节点可以通过指定从根节点开始，经过所有子节点，直到目标节点的完整路径来唯一标识。</p>
+<p>指定设备路径的规范如下：</p>
+<blockquote>
+<div><p><code class="docutils literal notranslate"><span class="pre">/node-name-1/node-name-2/node-name-N</span></code></p>
+</div></blockquote>
+<p>例如，在 <code class="xref std std-numref docutils literal notranslate"><span class="pre">example-nodenames</span></code> 中，通往 cpu #1 的设备路径为：</p>
+<blockquote>
+<div><p><code class="docutils literal notranslate"><span class="pre">/cpus/cpu&#64;1</span></code></p>
+</div></blockquote>
+<p>通往根节点的路径是 /。</p>
+<p>如果节点的完整路径明确无误，则可以省略单元地址。</p>
+<p>如果客户端程序遇到歧义路径，其行为将是未定义的。</p>
+</section>
+<section id="properties">
+<h3><span class="section-number">2.2.4. </span>属性<a class="headerlink" href="#properties" title="链接到此标题。">¶</a></h3>
+<p>设备树中的每个节点都包含描述该节点特性的属性。这些属性由名称和值组成。</p>
+<section id="property-names">
+<h4><span class="section-number">2.2.4.1. </span>属性名称<a class="headerlink" href="#property-names" title="链接到此标题。">¶</a></h4>
+<p>属性名称是由 <code class="xref std std-numref docutils literal notranslate"><span class="pre">property-name-characters</span></code>中显示的字符组成的、长度为 1 到 31 个字符的字符串。</p>
+<span id="property-name-characters"></span><table class="docutils align-default" id="id6">
+<caption><span class="caption-text">属性名称的有效字符</span><a class="headerlink" href="#id6" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>字符</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">0-9</span></code></p></td>
+<td><p>数字</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">a-z</span></code></p></td>
+<td><p>小写字母</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">A-Z</span></code></p></td>
+<td><p>大写字母</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">,</span></code></p></td>
+<td><p>逗号</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">.</span></code></p></td>
+<td><p>周期</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">_</span></code></p></td>
+<td><p>下划线</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">+</span></code></p></td>
+<td><p>加号</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">?</span></code></p></td>
+<td><p>问号</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">#</span></code></p></td>
+<td><p>哈希</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">-</span></code></p></td>
+<td><p>dash</p></td>
+</tr>
+</tbody>
+</table>
+<p>非标准属性名称应指定一个唯一的字符串前缀，例如股票代码，以标识定义该属性的公司或组织的名称。示例：</p>
+<blockquote>
+<div><div class="line-block">
+<div class="line"><code class="docutils literal notranslate"><span class="pre">fsl,channel-fifo-len</span></code></div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">ibm,ppc-interrupt-server#s</span></code></div>
+<div class="line"><code class="docutils literal notranslate"><span class="pre">linux,network-index</span></code></div>
+</div>
+</div></blockquote>
+</section>
+<section id="property-values">
+<span id="sect-property-values"></span><h4><span class="section-number">2.2.4.2. </span>属性值<a class="headerlink" href="#property-values" title="链接到此标题。">¶</a></h4>
+<p>属性值是一个包含与该属性相关信息的零个或多个字节的数组。</p>
+<p>如果属性用于表示真或假的信息，则该属性可能值为空。在这种情况下，该属性的存在与否就足以说明其含义了。</p>
+<p><code class="xref std std-numref docutils literal notranslate"><span class="pre">property-values-table</span></code>描述了由 DTSpec 定义的基本值类型集合。</p>
+<span id="property-values-table"></span><table class="longtable docutils align-default" id="id7">
+<caption><span class="caption-text">属性值</span><a class="headerlink" href="#id7" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;empty&gt;</span></code></p></td>
+<td><p>值为空。用于传达真/假信息，当该属性是否存在本身已经足够说明问题时使用。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>采用大端字节序的32位整数。例如，32位数值0x11223344在内存中的表示形式为：</p>
+<blockquote>
+<div><div class="highlight-none notranslate"><div class="highlight"><pre><span></span>address    11
+address+1  22
+address+2  33
+address+3  44
+</pre></div>
+</div>
+</div></blockquote>
+</td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;u64&gt;</span></code></p></td>
+<td><p>表示大端格式的64位整数。由两部分组成。 <code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code> 第一个值包含整数的最高有效位，第二个值包含最低有效位的数值。</p>
+<p>示例：64位数值 0x1122334455667788 将表示为两个单元格：<code class="docutils literal notranslate"><span class="pre">&lt;0x11223344</span> <span class="pre">0x55667788&gt;</span></code>。</p>
+<p>该值将在内存中表示为：</p>
+<blockquote>
+<div><div class="highlight-none notranslate"><div class="highlight"><pre><span></span>  address  11
+address+1  22
+address+2  33
+address+3  44
+address+4  55
+address+5  66
+address+6  77
+address+7  88
+</pre></div>
+</div>
+</div></blockquote>
+</td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;string&gt;</span></code></p></td>
+<td><p>字符串是可打印的且以空字符结尾。例如，字符串“hello”在内存中的表示形式为：</p>
+<blockquote>
+<div><div class="highlight-none notranslate"><div class="highlight"><pre><span></span>  address  68  'h'
+address+1  65  'e'
+address+2  6C  'l'
+address+3  6C  'l'
+address+4  6F  'o'
+address+5  00  '\0'
+</pre></div>
+</div>
+</div></blockquote>
+</td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;prop-encoded-array&gt;</span></code></p></td>
+<td><p>格式特定于该属性。请参阅属性定义。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;phandle&gt;</span></code></p></td>
+<td><p>A <code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code> 值。A <em>phandle</em> “value”是一种引用设备树中另一个节点的方式。任何可以被引用的节点都定义了一个具有唯一标识的phandle属性。 <code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code> 该数值用于具有 phandle 类型属性的属性值。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&lt;stringlist&gt;</span></code></p></td>
+<td><p>一系列连接在一起的<code class="docutils literal notranslate"><span class="pre">&lt;string&gt;</span></code>值。</p>
+<p>示例：字符串列表“hello”,“world”在内存中的表示方式如下：</p>
+<blockquote>
+<div><div class="highlight-none notranslate"><div class="highlight"><pre><span></span>   address  68  'h'
+ address+1  65  'e'
+ address+2  6C  'l'
+ address+3  6C  'l'
+ address+4  6F  'o'
+ address+5  00  '\0'
+ address+6  77  'w'
+ address+7  6f  'o'
+ address+8  72  'r'
+ address+9  6C  'l'
+address+10  64  'd'
+address+11  00  '\0'
+</pre></div>
+</div>
+</div></blockquote>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</section>
+<section id="standard-properties">
+<span id="sect-standard-properties"></span><h2><span class="section-number">2.3. </span>标准属性<a class="headerlink" href="#standard-properties" title="链接到此标题。">¶</a></h2>
+<p>DTSpec 规定了设备节点的标准属性集。这些属性在本节中有详细说明。由 DTSpec 定义的设备节点（参见 <a class="reference internal" href="chapter3-devicenodes.html#chapter-device-node-requirements"><span class="std std-numref">Chapter 3</span></a>）可能还规定了关于使用这些标准属性的额外要求或约束条件。 <a class="reference internal" href="chapter4-device-bindings.html#chapter-device-bindings"><span class="std std-numref">Chapter 4</span></a> 描述了特定设备的表示方式，并可能还规定了额外的要求。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>本文档中所有设备树节点的示例都使用 <abbr title="Devicetree Source">DTS</abbr> 格式来指定节点和属性。</p>
+</div>
+<section id="compatible">
+<span id="sect-standard-properties-compatible"></span><h3><span class="section-number">2.3.1. </span>兼容<a class="headerlink" href="#compatible" title="链接到此标题。">¶</a></h3>
+<p>属性名称：<code class="docutils literal notranslate"><span class="pre">compatible</span></code></p>
+<p>值类型：<code class="docutils literal notranslate"><span class="pre">&lt;stringlist&gt;</span></code></p>
+<p>描述：</p>
+<blockquote>
+<div><p>该<em>compatible</em>属性值由一个或多个字符串组成，这些字符串定义了设备的特定编程模型。客户端程序应使用此字符串列表来选择设备驱动程序。该属性值是由以空字符结尾的字符串组成的串联列表，按从最具体到最通用的顺序排列。它们使设备能够表达其与类似设备系列的兼容性，从而允许单个设备驱动程序适用于多种设备。</p>
+<p>推荐格式为 <code class="docutils literal notranslate"><span class="pre">&quot;manufacturer,model&quot;</span></code>，其中 <code class="docutils literal notranslate"><span class="pre">manufacturer</span></code> 是描述制造商名称的字符串（例如股票代码），而 <code class="docutils literal notranslate"><span class="pre">model</span></code> 则指定型号。</p>
+<p>兼容字符串只能由小写字母、数字和破折号组成，且必须以字母开头。通常，仅会在供应商前缀之后使用一个逗号。不应使用下划线。</p>
+</div></blockquote>
+<p>示例：</p>
+<blockquote>
+<div><p><code class="docutils literal notranslate"><span class="pre">compatible</span> <span class="pre">=</span> <span class="pre">&quot;fsl,mpc8641&quot;,</span> <span class="pre">&quot;ns16550&quot;;</span></code></p>
+<p>在这个例子中，操作系统会首先尝试查找支持 fsl,mpc8641 的设备驱动程序。如果找不到该驱动程序，它将尝试查找支持更通用 ns16550 设备类型的驱动程序。</p>
+</div></blockquote>
+</section>
+<section id="model">
+<h3><span class="section-number">2.3.2. </span>型号<a class="headerlink" href="#model" title="链接到此标题。">¶</a></h3>
+<p>属性名称：<code class="docutils literal notranslate"><span class="pre">model</span></code></p>
+<p>值类型：<code class="docutils literal notranslate"><span class="pre">&lt;string&gt;</span></code></p>
+<p>描述：</p>
+<blockquote>
+<div><p>模型属性值是一个指定设备制造商型号号的<code class="docutils literal notranslate"><span class="pre">&lt;string&gt;</span></code>。</p>
+<p>推荐格式为：<code class="docutils literal notranslate"><span class="pre">&quot;manufacturer,model&quot;</span></code>，其中<code class="docutils literal notranslate"><span class="pre">manufacturer</span></code>是描述制造商名称的字符串（例如股票代码），模型则指定型号编号。</p>
+</div></blockquote>
+<p>示例：</p>
+<blockquote>
+<div><p><code class="docutils literal notranslate"><span class="pre">model</span> <span class="pre">=</span> <span class="pre">&quot;fsl,MPC8349EMITX&quot;;</span></code></p>
+</div></blockquote>
+</section>
+<section id="phandle">
+<span id="sect-standard-properties-phandle"></span><h3><span class="section-number">2.3.3. </span>phandle<a class="headerlink" href="#phandle" title="链接到此标题。">¶</a></h3>
+<p>属性名称：<code class="docutils literal notranslate"><span class="pre">phandle</span></code></p>
+<p>值类型：<code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p>
+<p>描述：</p>
+<blockquote>
+<div><p><em>phandle</em>属性指定了设备树中唯一节点的数值标识符。其他需要引用该属性所关联节点的节点会使用<em>phandle</em>属性值。</p>
+</div></blockquote>
+<p>示例：</p>
+<blockquote>
+<div><p>请查看以下设备树摘录：</p>
+<div class="highlight-dts notranslate"><div class="highlight"><pre><span></span><span class="nc">pic</span><span class="nf">@10000000</span> <span class="p">{</span>
+   <span class="nf">phandle</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">1</span><span class="p">&gt;;</span>
+   <span class="nf">interrupt-controller</span><span class="p">;</span>
+   <span class="nf">reg</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0x10000000</span> <span class="mh">0x100</span><span class="p">&gt;;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>定义了值为 1 的 A<em>phandle</em>。另一个设备节点可以使用值为 1 的 phandle 来引用该 pic 节点：</p>
+<div class="highlight-dts notranslate"><div class="highlight"><pre><span></span><span class="nc">another-device-node</span> <span class="p">{</span>
+  <span class="nf">interrupt-parent</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">1</span><span class="p">&gt;;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+</div></blockquote>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>可能会遇到较旧版本的设备树，其中包含这种属性的已弃用形式，称为 <code class="docutils literal notranslate"><span class="pre">linux,phandle</span></code>。为了兼容性，如果不存在 <code class="docutils literal notranslate"><span class="pre">phandle</span></code> 属性，客户端程序可能需要支持 <code class="docutils literal notranslate"><span class="pre">linux,phandle</span></code>。这两个属性的含义和用法是相同的。</p>
+</div>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>大多数设备树在<abbr title="Device Tree Syntax">DTS</abbr>（参见<a class="reference internal" href="chapter6-source-language.html#chapter-devicetree-source-format"><span class="std std-numref">Chapter 6</span></a>）中不会包含明确的phandle属性。当DTS被编译成二进制DTB格式时，DTC工具会自动插入<code class="docutils literal notranslate"><span class="pre">phandle</span></code>属性。</p>
+</div>
+</section>
+<section id="status">
+<h3><span class="section-number">2.3.4. </span>状态<a class="headerlink" href="#status" title="链接到此标题。">¶</a></h3>
+<p>属性名称：<code class="docutils literal notranslate"><span class="pre">status</span></code></p>
+<p>值类型：<code class="docutils literal notranslate"><span class="pre">&lt;string&gt;</span></code></p>
+<p>描述：</p>
+<blockquote>
+<div><p><code class="docutils literal notranslate"><span class="pre">status</span></code>属性表示设备的运行状态。缺少<code class="docutils literal notranslate"><span class="pre">status</span></code>属性时，应视为该属性存在且值为<code class="docutils literal notranslate"><span class="pre">&quot;okay&quot;</span></code>。有效值在<code class="xref std std-numref docutils literal notranslate"><span class="pre">table-prop-status-values</span></code>中列出并定义。</p>
+</div></blockquote>
+<span id="table-prop-status-values"></span><table class="docutils align-default" id="id8">
+<caption><span class="caption-text">status 属性的值</span><a class="headerlink" href="#id8" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>值</p></th>
+<th class="head"><p>描述</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;okay&quot;</span></code></p></td>
+<td><p>表示设备正在运行。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;disabled&quot;</span></code></p></td>
+<td><p>表示设备目前无法运行，但未来可能会恢复运行（例如，某些部件未连接或已关闭）。</p>
+<p>有关“disabled”对特定设备意味着什么的详细信息，请参阅设备绑定说明。</p>
+</td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;reserved&quot;</span></code></p></td>
+<td><p>表示设备正在运行，但不应使用。通常这种情况适用于由其他软件组件控制的设备，例如平台固件。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;fail&quot;</span></code></p></td>
+<td><p>表示设备无法运行。设备检测到严重故障，如果不进行维修，则不太可能恢复正常运转。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">&quot;fail-sss&quot;</span></code></p></td>
+<td><p>表示设备无法正常运行。设备检测到严重故障，如果不进行维修，则很难恢复运行。数值中的“<em>sss</em>”部分是针对特定设备的，表示检测到的错误状态。</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="address-cells-and-size-cells">
+<h3><span class="section-number">2.3.5. </span>#address-cells 和 #size-cells<a class="headerlink" href="#address-cells-and-size-cells" title="链接到此标题。">¶</a></h3>
+<p>属性名称：<code class="docutils literal notranslate"><span class="pre">#address-cells</span></code>, <code class="docutils literal notranslate"><span class="pre">#size-cells</span></code></p>
+<p>值类型：<code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p>
+<p>描述：</p>
+<blockquote>
+<div><p><em>#address-cells</em>和<em>#size-cells</em>属性可用于设备树层次结构中具有子节点的任何设备节点，并描述了应如何寻址这些子设备节点。<em>#address-cells</em>属性定义了用于编码子节点<em>reg</em>属性中地址字段的<code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code>单元数量。<em>#size-cells</em>属性定义了用于编码子节点<em>reg</em>属性中大小字段的<code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code>单元数量。</p>
+<p><em>#address-cells</em>和<em>#size-cells</em>属性不会从设备树中的祖先继承。它们必须被明确定义。</p>
+<p>符合 DTSpec 标准的启动程序应在所有有子节点的节点上提供 <em>#address-cells</em> 和 <em>#size-cells</em>。</p>
+<p>如果缺失，客户端程序应将 <em>#address-cells</em>的默认值设为 2，将 <em>#size-cells</em>的值设为 1。</p>
+</div></blockquote>
+<p>示例：</p>
+<blockquote>
+<div><p>请查看以下设备树摘录：</p>
+<div class="highlight-dts notranslate"><div class="highlight"><pre><span></span><span class="nc">soc</span> <span class="p">{</span>
+   <span class="nf">#address-cells</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">1</span><span class="p">&gt;;</span>
+   <span class="nf">#size-cells</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">1</span><span class="p">&gt;;</span>
+
+   <span class="nc">serial</span><span class="nf">@4600</span> <span class="p">{</span>
+      <span class="nf">compatible</span> <span class="o">=</span> <span class="s">"ns16550"</span><span class="p">;</span>
+      <span class="nf">reg</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0x4600</span> <span class="mh">0x100</span><span class="p">&gt;;</span>
+      <span class="nf">clock-frequency</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">0</span><span class="p">&gt;;</span>
+      <span class="nf">interrupts</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0xA</span> <span class="mh">0x8</span><span class="p">&gt;;</span>
+      <span class="nf">interrupt-parent</span> <span class="o">=</span> <span class="p">&lt;</span><span class="o">&amp;</span>ipic<span class="p">&gt;;</span>
+   <span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>在这个示例中，<code class="docutils literal notranslate"><span class="pre">soc</span></code>节点的<em>#address-cells</em>和<em>#size-cells</em>属性都被设置为1。此设置指定需要有一个单元格来表示地址，并且需要有一个单元格来表示该节点子节点的大小。</p>
+<p>串行设备 <em>reg</em> 属性必须遵循此规范。  
+设置在父节点中（<code class="docutils literal notranslate"><span class="pre">soc</span></code>) 节点——其地址由单个单元表示，为 (0x4600)，大小也由单个单元表示，为 (0x100)。</p>
+</div></blockquote>
+</section>
+<section id="reg">
+<h3><span class="section-number">2.3.6. </span>reg<a class="headerlink" href="#reg" title="链接到此标题。">¶</a></h3>
+<p>属性名称：<code class="docutils literal notranslate"><span class="pre">reg</span></code></p>
+<p>属性值： <code class="docutils literal notranslate"><span class="pre">&lt;prop-encoded-array&gt;</span></code> 以任意数量的形式编码（<em>address</em>, <em>length</em>）对。</p>
+<p>描述：</p>
+<blockquote>
+<div><p>这个 <em>reg</em> 属性描述了设备资源在其父总线定义的地址空间中的地址。通常，这指的是内存映射的IO寄存器块的偏移量和长度，但在某些类型的总线中可能有不同的含义。由根节点定义的地址空间中的地址是CPU实际地址。</p>
+<p>该值为 a <em>&lt;prop-encoded-array&gt;</em>由任意数量的地址与长度配对组成。 <em>&lt;address length&gt;</em>. 数量
+<em>&lt;u32&gt;</em> 用于指定地址和长度的单元是特定于总线的，并由...来指定。 <em>#address-cells</em> 和 <em>#size-cells</em>
+设备节点父节点的属性。如果父节点指定值为 0 <em>#size-cells</em>，值中的长度字段 <em>reg</em> 将省略。</p>
+</div></blockquote>
+<p>示例：</p>
+<blockquote>
+<div><p>假设芯片级系统中的某个设备拥有两个寄存器块，一个位于SoC中偏移地址为0x3000处的32字节块，另一个位于偏移地址为0xFE00处的256字节块。 <em>reg</em> 该属性将按以下方式编码（假设
+<em>#address-cells</em> 和 <em>#size-cells</em> 值为 1)的情况：</p>
+<blockquote>
+<div><p><code class="docutils literal notranslate"><span class="pre">reg</span> <span class="pre">=</span> <span class="pre">&lt;0x3000</span> <span class="pre">0x20</span> <span class="pre">0xFE00</span> <span class="pre">0x100&gt;;</span></code></p>
+</div></blockquote>
+</div></blockquote>
+</section>
+<section id="virtual-reg">
+<span id="sect-standard-properties-virtual-reg"></span><h3><span class="section-number">2.3.7. </span>虚拟寄存器<a class="headerlink" href="#virtual-reg" title="链接到此标题。">¶</a></h3>
+<p>属性名称：<code class="docutils literal notranslate"><span class="pre">virtual-reg</span></code></p>
+<p>值类型：<code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p>
+<p>描述：</p>
+<blockquote>
+<div><p>这个 <em>virtual-reg</em> 该属性指定了一个有效地址，该地址映射到
+在配置中指定的第一个物理地址。 <em>reg</em> 设备的属性。该属性使启动程序能够为客户端程序提供已设置的虚拟到物理映射。</p>
+</div></blockquote>
+</section>
+<section id="ranges">
+<span id="sect-standard-properties-ranges"></span><h3><span class="section-number">2.3.8. </span>范围<a class="headerlink" href="#ranges" title="链接到此标题。">¶</a></h3>
+<p>属性名称：<code class="docutils literal notranslate"><span class="pre">ranges</span></code></p>
+<p>值类型：以任意数量的（<em>child-bus-address</em>, <em>parent-bus-address</em>, <em>length</em>）三元组编码的<code class="docutils literal notranslate"><span class="pre">&lt;empty&gt;</span></code>或<code class="docutils literal notranslate"><span class="pre">&lt;prop-encoded-array&gt;</span></code>。</p>
+<p>描述：</p>
+<blockquote>
+<div><p>这个 <em>ranges</em> 该属性提供了一种定义总线地址空间（子地址空间）与总线节点父节点地址空间（父地址空间）之间映射或转换的方法。</p>
+<p>该 <em>ranges</em> 属性的值格式为任意数量的三元组（<em>child-bus-address</em>, <em>parent-bus-address</em>, <em>length</em>）。</p>
+<ul class="simple">
+<li><p>该<em>child-bus-address</em>是子总线地址空间中的物理地址。表示该地址的单元数量取决于总线，可以从该节点的<em>#address-cells</em>中确定（即出现<em>ranges</em>属性的节点）。</p></li>
+<li><p>该<em>parent-bus-address</em>是父总线地址空间中的物理地址。表示父地址的单元数量取决于总线，可以通过定义父地址空间的节点的<em>#address-cells</em>属性来确定。</p></li>
+<li><p>这个 <em>length</em> 指定了子地址空间中范围的大小。表示该大小所需的单元数量可以从……中确定。 <em>#size-cells</em>
+该节点的（包含…的节点） <em>ranges</em> 属性出现）。</p></li>
+</ul>
+<p>如果该属性已定义 <code class="docutils literal notranslate"><span class="pre">&lt;empty&gt;</span></code> 该值表明父地址空间和子地址空间是相同的，无需进行地址转换。</p>
+<p>如果某个属性不存在于总线节点中，则假定该节点的子节点与父地址空间之间不存在映射关系。</p>
+</div></blockquote>
+<p>地址转换示例：</p>
+<blockquote>
+<div><div class="highlight-dts notranslate"><div class="highlight"><pre><span></span><span class="nc">soc</span> <span class="p">{</span>
+   <span class="nf">compatible</span> <span class="o">=</span> <span class="s">"simple-bus"</span><span class="p">;</span>
+   <span class="nf">#address-cells</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">1</span><span class="p">&gt;;</span>
+   <span class="nf">#size-cells</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">1</span><span class="p">&gt;;</span>
+   <span class="nf">ranges</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0x0</span> <span class="mh">0xe0000000</span> <span class="mh">0x00100000</span><span class="p">&gt;;</span>
+
+   <span class="nc">serial</span><span class="nf">@4600</span> <span class="p">{</span>
+      <span class="nf">device_type</span> <span class="o">=</span> <span class="s">"serial"</span><span class="p">;</span>
+      <span class="nf">compatible</span> <span class="o">=</span> <span class="s">"ns16550"</span><span class="p">;</span>
+      <span class="nf">reg</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0x4600</span> <span class="mh">0x100</span><span class="p">&gt;;</span>
+      <span class="nf">clock-frequency</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">0</span><span class="p">&gt;;</span>
+      <span class="nf">interrupts</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0xA</span> <span class="mh">0x8</span><span class="p">&gt;;</span>
+      <span class="nf">interrupt-parent</span> <span class="o">=</span> <span class="p">&lt;</span><span class="o">&amp;</span>ipic<span class="p">&gt;;</span>
+   <span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>该<code class="docutils literal notranslate"><span class="pre">soc</span></code>节点指定了某个<em>ranges</em>属性。</p>
+<blockquote>
+<div><p><code class="docutils literal notranslate"><span class="pre">&lt;0x0</span> <span class="pre">0xe0000000</span> <span class="pre">0x00100000&gt;;</span></code></p>
+</div></blockquote>
+<p>此属性值指定，对于 1024 KB 范围的地址空间，物理地址为 0x0 的子节点映射到父地址 0xe0000000。通过这种映射关系， <code class="docutils literal notranslate"><span class="pre">serial</span></code> 设备节点可以通过位于地址 0xe0004600 的加载或存储操作进行寻址，该地址的偏移量为 0x4600。 <em>reg</em>）以及中指定的 0xe0000000 映射。
+<em>ranges</em>.</p>
+</div></blockquote>
+</section>
+<section id="dma-ranges">
+<h3><span class="section-number">2.3.9. </span>dma-ranges<a class="headerlink" href="#dma-ranges" title="链接到此标题。">¶</a></h3>
+<p>属性名称：<code class="docutils literal notranslate"><span class="pre">dma-ranges</span></code></p>
+<p>值类型：以任意数量的（<em>child-bus-address</em>, <em>parent-bus-address</em>, <em>length</em>）三元组编码的<code class="docutils literal notranslate"><span class="pre">&lt;empty&gt;</span></code>或<code class="docutils literal notranslate"><span class="pre">&lt;prop-encoded-array&gt;</span></code>。</p>
+<p>描述：</p>
+<blockquote>
+<div><p>该<em>dma-ranges</em>属性用于描述内存映射总线的直接内存访问（DMA）结构，从该总线发起的DMA操作可以访问其设备树父节点。它提供了一种定义总线物理地址空间与总线父节点物理地址空间之间映射或转换的方法。</p>
+<p><em>dma-ranges</em> 属性的值格式为任意数量的三元组（<em>child-bus-address</em>, <em>parent-bus-address</em>, <em>length</em>）。每个指定的三元组描述一个连续的 DMA 地址范围。</p>
+<ul class="simple">
+<li><p>该<em>child-bus-address</em>是子总线地址空间中的物理地址。表示该地址的单元数量取决于总线，可以从此节点的<em>#address-cells</em>中确定（即出现<em>dma-ranges</em>属性的节点）。</p></li>
+<li><p>该<em>parent-bus-address</em>是父总线地址空间中的物理地址。表示父地址的单元数量取决于总线，可以通过定义父地址空间的节点的<em>#address-cells</em>属性来确定。</p></li>
+<li><p>该<em>length</em>指定了子节点地址空间中范围的大小。表示该大小所需的单元格数量可以从此节点的<em>#size-cells</em>中确定（即出现dma-ranges属性的节点）。</p></li>
+</ul>
+</div></blockquote>
+</section>
+<section id="dma-coherent">
+<h3><span class="section-number">2.3.10. </span>dma-coherent<a class="headerlink" href="#dma-coherent" title="链接到此标题。">¶</a></h3>
+<p>属性名称：<code class="docutils literal notranslate"><span class="pre">dma-coherent</span></code></p>
+<p>值类型：<code class="docutils literal notranslate"><span class="pre">&lt;empty&gt;</span></code></p>
+<dl class="simple">
+<dt>描述：</dt><dd><p>对于默认情况下不支持I/O一致性操作的架构，<em>dma-coherent</em>属性用于表明设备能够执行一致性的DMA操作。某些架构默认支持一致性DMA，因此该属性不适用。</p>
+</dd>
+</dl>
+</section>
+<section id="dma-noncoherent">
+<h3><span class="section-number">2.3.11. </span>dma-noncoherent<a class="headerlink" href="#dma-noncoherent" title="链接到此标题。">¶</a></h3>
+<p>属性名称：<code class="docutils literal notranslate"><span class="pre">dma-noncoherent</span></code></p>
+<p>值类型：<code class="docutils literal notranslate"><span class="pre">&lt;empty&gt;</span></code></p>
+<dl class="simple">
+<dt>描述：</dt><dd><p>对于默认情况下具有一致I/O特性的架构，<em>dma-noncoherent</em>属性用于表明该设备无法执行一致的DMA操作。某些架构默认情况下不具备非一致DMA功能，因此此属性不适用。</p>
+</dd>
+</dl>
+</section>
+<section id="name-deprecated">
+<h3><span class="section-number">2.3.12. </span>名称（已弃用）<a class="headerlink" href="#name-deprecated" title="链接到此标题。">¶</a></h3>
+<p>属性名称：<code class="docutils literal notranslate"><span class="pre">name</span></code></p>
+<p>值类型：<code class="docutils literal notranslate"><span class="pre">&lt;string&gt;</span></code></p>
+<p>描述：</p>
+<blockquote>
+<div><p><em>name</em>属性是一个字符串，用于指定节点的名称。该属性已过时，不推荐使用。不过，在那些不符合DTSpec标准的旧设备树中仍可能使用它。操作系统应根据节点名称中的<em>node-name</em>组件来确定节点的名称（参见<a class="reference internal" href="#sect-node-names"><span class="std std-numref">节 2.2.1</span></a>）。</p>
+</div></blockquote>
+</section>
+<section id="device-type-deprecated">
+<h3><span class="section-number">2.3.13. </span>device_type（已弃用）<a class="headerlink" href="#device-type-deprecated" title="链接到此标题。">¶</a></h3>
+<p>属性名称：<code class="docutils literal notranslate"><span class="pre">device_type</span></code></p>
+<p>值类型：<code class="docutils literal notranslate"><span class="pre">&lt;string&gt;</span></code></p>
+<p>描述：</p>
+<blockquote>
+<div><p>在 IEEE 1275 中，<em>device_type</em>属性被用来描述设备的FCode编程模型。由于DTSpec没有FCode，该属性的新用法已不再推荐使用，仅应在<code class="docutils literal notranslate"><span class="pre">cpu</span></code>和<code class="docutils literal notranslate"><span class="pre">memory</span></code>节点上使用，以与基于IEEE 1275的设备树兼容。</p>
+</div></blockquote>
+</section>
+</section>
+<section id="interrupts-and-interrupt-mapping">
+<span id="sect-interrupts"></span><h2><span class="section-number">2.4. </span>中断与中断映射<a class="headerlink" href="#interrupts-and-interrupt-mapping" title="链接到此标题。">¶</a></h2>
+<p>DTSpec采用 <em>Open Firmware Recommended Practice: Interrupt Mapping,
+Version 0.9</em> <a class="reference internal" href="references.html#b7" id="id1"><span>[b7]</span></a>中规定的中断树模型来表示中断。在设备树中，存在一个逻辑中断树，用于表示平台硬件中的中断层次结构和路由方式。虽然通常被称为中断树，但从技术上讲，它实际上是一个有向无环图。</p>
+<p>中断源与中断控制器的物理连接在设备树中通过<em>interrupt-parent</em>属性来表示。表示产生中断的设备的节点包含<em>interrupt-parent</em>属性，该属性的<em>phandle</em>值指向其中断被路由到的设备，通常是中断控制器。如果产生中断的设备没有<em>interrupt-parent</em>属性，则假定其中断父节点为其设备树父节点。</p>
+<p>每个中断生成设备都包含一个<em>interrupts</em>属性，该属性的值描述了该设备的一个或多个中断源。每个源都用称为<em>interrupt specifier</em>的信息来表示。<em>interrupt specifier</em>的格式和含义取决于中断域的特性，即它依赖于其中断域根节点上的属性。<em>#interrupt-cells</em>属性由中断域的根节点使用，以确定编码一个中断指定符所需的<code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code>值的数量。例如，对于Open PIC中断控制器，中断指定符包含两个32位值，并由中断编号以及该中断的级别/感知信息组成。</p>
+<p>中断域是中断指定符被解释的环境。该域的根节点要么是（1）中断控制器，要么是（2）中断连接体。</p>
+<ol class="arabic simple">
+<li><p>一个 <em>interrupt controller</em> 它是一个物理设备，需要驱动程序来处理通过它路由的中断。它也可能级联到另一个中断域。中断控制器的存在决定了其特性。 <em>interrupt-controller</em> 该节点在设备树中的属性。</p></li>
+<li><p>一个<em>interrupt nexus</em>定义了从一个中断域到另一个中断域的转换。该转换基于特定于域和特定于总线的信息。这种域间的转换是通过<em>interrupt-map</em>属性来完成的。例如，PCI控制器设备节点可以是一个中断关联，它定义了从PCI中断命名空间（INTA、INTB等）到具有中断请求（IRQ）编号的中断控制器的转换。</p></li>
+</ol>
+<p>中断树的根节点是在遍历中断树时到达没有 <em>interrupts</em> 属性的中断控制器节点时确定的，因此不存在明确的中断父节点。</p>
+<p>请参阅 <code class="xref std std-numref docutils literal notranslate"><span class="pre">example-interrupt-tree</span></code>，其中展示了设备树中中断父级关系的图形表示示例。它既显示了设备树的自然结构，也说明了每个节点在逻辑中断树中的位置。</p>
+<figure class="align-default" id="id9">
+<span id="example-interrupt-tree"></span><div class="graphviz"><img src="_images/graphviz-068ddbb1577ea3fe2936a53bf9e1001baa35cc44.png" alt="digraph tree {
+rankdir = LR
+ranksep = &quot;1.5&quot;
+size = &quot;6,8&quot;
+edge [ dir=&quot;none&quot; ]
+node [ shape=&quot;Mrecord&quot; width=&quot;2.5&quot; ]
+
+subgraph cluster_devices {
+   label = &quot;Devicetree&quot;
+   graph [ style = dotted ]
+   &quot;soc&quot; [ ]
+   &quot;device1&quot; [ label = &quot;device1 | interrupt-parent=\&lt;&amp;open-pic\&gt;&quot; ]
+   &quot;device2&quot; [ label = &quot;device2 | interrupt-parent=\&lt;&amp;gpioctrl\&gt;&quot; ]
+   &quot;pci-host&quot; [ label = &quot;pci-host | interrupt-parent=\&lt;&amp;open-pic\&gt;&quot; ]
+   &quot;slot0&quot; [ label = &quot;slot0 | interrupt-parent=\&lt;&amp;pci-host\&gt;&quot; ]
+   &quot;slot1&quot; [ label = &quot;slot1 | interrupt-parent=\&lt;&amp;pci-host\&gt;&quot; ]
+   &quot;simple-bus&quot; [ label = &quot;simple-bus&quot; ]
+   &quot;gpioctrl&quot; [ label = &quot;gpioctrl | interrupt-parent=\&lt;&amp;open-pic\&gt;&quot; ]
+   &quot;device3&quot; [ label = &quot;device3 | interrupt-parent=\&lt;&amp;gpioctrl\&gt;&quot; ]
+
+   edge [dir=back color=blue]
+   &quot;soc&quot;:e -&gt; &quot;device1&quot;:w
+   &quot;soc&quot;:e -&gt; &quot;device2&quot;:w
+   &quot;soc&quot;:e -&gt; &quot;open-pic&quot;:w
+   &quot;soc&quot;:e -&gt; &quot;pci-host&quot;:w
+   &quot;soc&quot;:e -&gt; &quot;simple-bus&quot;:w
+   &quot;pci-host&quot;:e -&gt; &quot;slot0&quot;:w
+   &quot;pci-host&quot;:e -&gt; &quot;slot1&quot;:w
+   &quot;simple-bus&quot;:e -&gt; &quot;gpioctrl&quot;:w
+   &quot;simple-bus&quot;:e -&gt; &quot;device3&quot;:w
+}
+
+subgraph cluster_interrupts {
+   label = &quot;Interrupt tree&quot;
+   graph [ style = dotted ]
+
+   &quot;i-open-pic&quot; [ label = &quot;open-pic | Root of Interrupt tree&quot; ]
+   &quot;i-pci-host&quot; [ label = &quot;pci-host | Nexus Node&quot; ]
+   &quot;i-gpioctrl&quot; [ label = &quot;gpioctrl | Nexus Node&quot; ]
+   &quot;i-device1&quot; [ label = &quot;device1&quot; ]
+   &quot;i-device2&quot; [ label = &quot;device2&quot; ]
+   &quot;i-device3&quot; [ label = &quot;device3&quot; ]
+   &quot;i-slot0&quot; [ label = &quot;slot0&quot; ]
+   &quot;i-slot1&quot; [ label = &quot;slot1&quot; ]
+
+   edge [dir=back color=green]
+   &quot;i-open-pic&quot;:e -&gt; &quot;i-device1&quot;:w
+   &quot;i-open-pic&quot;:e -&gt; &quot;i-pci-host&quot;:w
+   &quot;i-open-pic&quot;:e -&gt; &quot;i-gpioctrl&quot;:w
+   &quot;i-pci-host&quot;:e -&gt; &quot;i-slot0&quot;:w
+   &quot;i-pci-host&quot;:e -&gt; &quot;i-slot1&quot;:w
+   &quot;i-gpioctrl&quot;:e -&gt; &quot;i-device2&quot;:w
+   &quot;i-gpioctrl&quot;:e -&gt; &quot;i-device3&quot;:w
+}
+
+subgraph {
+   edge [color=red, style=dotted, constraint=false]
+   &quot;open-pic&quot; -&gt; &quot;i-open-pic&quot;
+   &quot;gpioctrl&quot;:w -&gt; &quot;i-gpioctrl&quot;
+   &quot;pci-host&quot; -&gt; &quot;i-pci-host&quot;
+   &quot;slot0&quot;:e -&gt; &quot;i-slot0&quot;:e
+   &quot;slot1&quot;:e -&gt; &quot;i-slot1&quot;:e
+   &quot;device2&quot;:e -&gt; &quot;i-device2&quot;:w
+   &quot;device3&quot;:e -&gt; &quot;i-device3&quot;:e
+}
+}" class="graphviz" /></div>
+<figcaption>
+<p><span class="caption-text">中断树示例</span><a class="headerlink" href="#id9" title="链接到此图片">¶</a></p>
+</figcaption>
+</figure>
+<p>如<code class="xref std std-numref docutils literal notranslate"><span class="pre">example-interrupt-tree</span></code>所示的示例中：</p>
+<ul class="simple">
+<li><p>这个 <code class="docutils literal notranslate"><span class="pre">open-pic</span></code> 中断控制器是中断树的根节点。</p></li>
+<li><p>中断树的根节点有三个子节点——那些将中断直接路由到 <code class="docutils literal notranslate"><span class="pre">open-pic</span></code> 的设备。</p>
+<ul>
+<li><p>device1</p></li>
+<li><p>PCI 主机控制器</p></li>
+<li><p>GPIO 控制器</p></li>
+</ul>
+</li>
+<li><p>存在三个中断域；一个位于 <code class="docutils literal notranslate"><span class="pre">open-pic</span></code> 节点，一个位于 <code class="docutils literal notranslate"><span class="pre">PCI</span> <span class="pre">host</span> <span class="pre">bridge</span></code> 节点，另一个位于 <code class="docutils literal notranslate"><span class="pre">GPIO</span> <span class="pre">Controller</span></code> 节点。</p></li>
+<li><p>有两个连接节点；一个位于 <code class="docutils literal notranslate"><span class="pre">PCI</span> <span class="pre">host</span> <span class="pre">bridge</span></code>，另一个位于 <code class="docutils literal notranslate"><span class="pre">GPIO</span> <span class="pre">controller</span></code>。</p></li>
+</ul>
+<section id="properties-for-interrupt-generating-devices">
+<h3><span class="section-number">2.4.1. </span>中断生成设备的属性<a class="headerlink" href="#properties-for-interrupt-generating-devices" title="链接到此标题。">¶</a></h3>
+<section id="interrupts">
+<h4><span class="section-number">2.4.1.1. </span>中断<a class="headerlink" href="#interrupts" title="链接到此标题。">¶</a></h4>
+<p>属性：<code class="docutils literal notranslate"><span class="pre">interrupts</span></code></p>
+<p>值类型： <code class="docutils literal notranslate"><span class="pre">&lt;prop-encoded-array&gt;</span></code> 以任意数量的中断指定符进行编码</p>
+<p>描述：</p>
+<blockquote>
+<div><p>设备节点的<em>interrupts</em>属性定义了该设备产生的中断或多种中断。<em>interrupts</em>属性的值由任意数量的中断指定符组成。中断指定符的格式由中断域根的定义决定。</p>
+<p><em>interrupts</em> 受 <em>interrupts-extended</em> 属性的支配，通常只能使用其中一种。</p>
+</div></blockquote>
+<p>示例：</p>
+<blockquote>
+<div><p>在开放式的PIC兼容中断域中，中断指定符的常见定义由两个字段组成：中断编号和级别/感知信息。请参见以下示例，该示例定义了一个单独的中断指定符，其中断编号为0xA，级别/感知编码为8。</p>
+<blockquote>
+<div><p><code class="docutils literal notranslate"><span class="pre">interrupts</span> <span class="pre">=</span> <span class="pre">&lt;0xA</span> <span class="pre">8&gt;;</span></code></p>
+</div></blockquote>
+</div></blockquote>
+</section>
+<section id="interrupt-parent">
+<h4><span class="section-number">2.4.1.2. </span>中断父节点<a class="headerlink" href="#interrupt-parent" title="链接到此标题。">¶</a></h4>
+<p>属性：<code class="docutils literal notranslate"><span class="pre">interrupt-parent</span></code></p>
+<p>值类型：<code class="docutils literal notranslate"><span class="pre">&lt;phandle&gt;</span></code></p>
+<p>描述：</p>
+<blockquote>
+<div><p>由于中断树中节点的层次结构可能与设备树不匹配，因此提供了 <em>interrupt-parent</em> 属性来明确指定中断父节点。该值即为中断父节点的 phandle。如果某个设备缺少此属性，则假定其中断父节点为其设备树父节点。</p>
+</div></blockquote>
+</section>
+<section id="interrupts-extended">
+<h4><span class="section-number">2.4.1.3. </span>中断扩展<a class="headerlink" href="#interrupts-extended" title="链接到此标题。">¶</a></h4>
+<p>属性：<code class="docutils literal notranslate"><span class="pre">interrupts-extended</span></code></p>
+<p>值类型：<code class="docutils literal notranslate"><span class="pre">&lt;phandle&gt;</span> <span class="pre">&lt;prop-encoded-array&gt;</span></code></p>
+<p>描述：</p>
+<blockquote>
+<div><p>该<em>interrupts-extended</em>属性列出了由设备产生的中断。当设备连接到多个中断控制器时，应使用<em>interrupts-extended</em>而不是<em>interrupts</em>，因为它为每个中断指定符编码了一个父phandle。</p>
+</div></blockquote>
+<p>示例：</p>
+<blockquote>
+<div><p>这个示例展示了具有两个中断输出且连接到两个独立中断控制器的设备，如何通过使用<em>interrupts-extended</em>属性来描述其连接关系。<code class="docutils literal notranslate"><span class="pre">pic</span></code>是一个具有<em>#interrupt-cells</em>指定符为2的中断控制器，而<code class="docutils literal notranslate"><span class="pre">gic</span></code>则是一个具有<em>#interrupts-cells</em>指定符为1的中断控制器。</p>
+<blockquote>
+<div><p><code class="docutils literal notranslate"><span class="pre">interrupts-extended</span> <span class="pre">=</span> <span class="pre">&lt;&amp;pic</span> <span class="pre">0xA</span> <span class="pre">8&gt;,</span> <span class="pre">&lt;&amp;gic</span> <span class="pre">0xda&gt;;</span></code></p>
+</div></blockquote>
+</div></blockquote>
+<p><em>interrupts</em>和<em>interrupts-extended</em>属性是相互排斥的。设备节点应仅使用其中一个，而不能同时使用两者。只有在需要与不理解<em>interrupts-extended</em>的软件兼容时才允许同时使用这两个属性。如果同时存在<em>interrupts-extended</em>和<em>interrupts</em>，则<em>interrupts-extended</em>具有优先权。</p>
+</section>
+</section>
+<section id="properties-for-interrupt-controllers">
+<h3><span class="section-number">2.4.2. </span>中断控制器的属性<a class="headerlink" href="#properties-for-interrupt-controllers" title="链接到此标题。">¶</a></h3>
+<section id="interrupt-cells">
+<h4><span class="section-number">2.4.2.1. </span>#interrupt-cells<a class="headerlink" href="#interrupt-cells" title="链接到此标题。">¶</a></h4>
+<p>属性：<code class="docutils literal notranslate"><span class="pre">#interrupt-cells</span></code></p>
+<p>值类型：<code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p>
+<p>描述：</p>
+<blockquote>
+<div><p>这个 <em>#interrupt-cells</em> 该属性定义了为中断域编码中断指定符所需的单元数量。</p>
+</div></blockquote>
+</section>
+<section id="interrupt-controller">
+<h4><span class="section-number">2.4.2.2. </span>中断控制器<a class="headerlink" href="#interrupt-controller" title="链接到此标题。">¶</a></h4>
+<p>属性：<code class="docutils literal notranslate"><span class="pre">interrupt-controller</span></code></p>
+<p>值类型：<code class="docutils literal notranslate"><span class="pre">&lt;empty&gt;</span></code></p>
+<p>描述：</p>
+<blockquote>
+<div><p>存在某个<em>interrupt-controller</em>属性时，该节点被定义为中断控制器节点。</p>
+</div></blockquote>
+</section>
+</section>
+<section id="interrupt-nexus-properties">
+<h3><span class="section-number">2.4.3. </span>中断枢纽属性<a class="headerlink" href="#interrupt-nexus-properties" title="链接到此标题。">¶</a></h3>
+<p>中断连接节点应具有 <em>#interrupt-cells</em> 属性。</p>
+<section id="interrupt-map">
+<h4><span class="section-number">2.4.3.1. </span>中断映射<a class="headerlink" href="#interrupt-map" title="链接到此标题。">¶</a></h4>
+<p>属性：<code class="docutils literal notranslate"><span class="pre">interrupt-map</span></code></p>
+<p>值类型： <code class="docutils literal notranslate"><span class="pre">&lt;prop-encoded-array&gt;</span></code> 以任意数量的中断映射条目进行编码。</p>
+<p>描述：</p>
+<blockquote>
+<div><p>“An <em>interrupt-map</em>”是节点上的一个属性，它连接了一个中断域与一组父中断域，并指定了子域中的中断标识符如何映射到各自的父域。</p>
+<p>中断映射表是一个表格，其中每一行都是一个包含五个组件的映射条目：<em>child unit address</em>、<em>child interrupt
+specifier</em>、<em>interrupt-parent</em>、<em>parent unit address</em>、<em>parent interrupt
+specifier</em>。</p>
+<dl class="simple">
+<dt>子单元地址</dt><dd><p>正在映射的子节点的单元地址。指定该地址所需的 32 位单元数量，由子节点所在的总线节点的 <em>#address-cells</em> 属性来定义。</p>
+</dd>
+<dt>子中断指定符</dt><dd><p>正在映射的子节点的中断指定符。指定此组件所需的 32 位单元数量由该节点中的 <em>#interrupt-cells</em> 属性来定义——包含 <em>interrupt-map</em> 属性的关联节点就是该子节点。</p>
+</dd>
+<dt>中断父节点</dt><dd><p>一个指向子域所映射到的中断父节点的<em>&lt;phandle&gt;</em>值。</p>
+</dd>
+<dt>父单元地址</dt><dd><p>中断父节点所在域中的单元地址。指定此地址所需的 32 位单元数量由中断父字段所指向的节点的 <em>#address-cells</em> 属性来定义。</p>
+</dd>
+<dt>父中断指定符</dt><dd><p>父域中的中断指定符。指定此组件所需的 32 位单元数量由中断父字段所指向的节点属性<em>#interrupt-cells</em>描述。</p>
+</dd>
+</dl>
+<p>查找操作是通过将单元地址/中断标识符对与中断映射中的子组件进行匹配来在中断映射表中完成的。由于单元中断标识符中的一些字段可能不相关，因此在执行查找之前会应用一个掩码。该掩码定义在 <em>interrupt-map-mask</em> 属性中（参见 <a class="reference internal" href="#sect-interrupt-map-mask"><span class="std std-numref">节 2.4.3.2</span></a>）。</p>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>子节点和中断父节点都必须定义<em>#address-cells</em>和<em>#interrupt-cells</em>属性。如果不需要单元地址组件，则必须明确将<em>#address-cells</em>定义为零。</p>
+</div>
+</div></blockquote>
+</section>
+<section id="interrupt-map-mask">
+<span id="sect-interrupt-map-mask"></span><h4><span class="section-number">2.4.3.2. </span>interrupt-map-mask<a class="headerlink" href="#interrupt-map-mask" title="链接到此标题。">¶</a></h4>
+<p>属性：<code class="docutils literal notranslate"><span class="pre">interrupt-map-mask</span></code></p>
+<p>值类型： <code class="docutils literal notranslate"><span class="pre">&lt;prop-encoded-array&gt;</span></code> 以位掩码形式编码</p>
+<p>描述：</p>
+<blockquote>
+<div><p>一个 <em>interrupt-map-mask</em> 在中断树中的某个节点中指定了该属性。此属性指定了一个掩码，该掩码与在指定的表中查询到的传入单元中断标识符进行按位与运算。 <em>interrupt-map</em> 属性。</p>
+</div></blockquote>
+</section>
+<section id="id2">
+<h4><span class="section-number">2.4.3.3. </span>#interrupt-cells<a class="headerlink" href="#id2" title="链接到此标题。">¶</a></h4>
+<p>属性：<code class="docutils literal notranslate"><span class="pre">#interrupt-cells</span></code></p>
+<p>值类型：<code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p>
+<p>描述：</p>
+<blockquote>
+<div><p>这个 <em>#interrupt-cells</em> 该属性定义了为中断域编码中断指定符所需的单元数量。</p>
+</div></blockquote>
+</section>
+</section>
+<section id="interrupt-mapping-example">
+<h3><span class="section-number">2.4.4. </span>中断映射示例<a class="headerlink" href="#interrupt-mapping-example" title="链接到此标题。">¶</a></h3>
+<p>下图展示了包含PCI总线控制器的设备树片段的表示形式，以及用于描述两个PCI插槽（IDSEL 0x11、0x12）中断路由的示例中断映射。第1和第2插槽的INTA、INTB、INTC和INDT引脚均连接到Open PIC中断控制器。</p>
+<div class="highlight-dts notranslate" id="example-interrupt-mapping"><div class="highlight"><pre><span></span><span class="nc">soc</span> <span class="p">{</span>
+   <span class="nf">compatible</span> <span class="o">=</span> <span class="s">"simple-bus"</span><span class="p">;</span>
+   <span class="nf">#address-cells</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">1</span><span class="p">&gt;;</span>
+   <span class="nf">#size-cells</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">1</span><span class="p">&gt;;</span>
+
+   <span class="nl">open_pic:</span> <span class="nc">interrupt-controller</span><span class="nf">@13370000</span> <span class="p">{</span>
+      <span class="nf">reg</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0x13370000</span> <span class="mh">0x100</span><span class="p">&gt;;</span>
+      <span class="nf">clock-frequency</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">0</span><span class="p">&gt;;</span>
+      <span class="nf">interrupt-controller</span><span class="p">;</span>
+      <span class="nf">#address-cells</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">0</span><span class="p">&gt;;</span>
+      <span class="nf">#interrupt-cells</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">2</span><span class="p">&gt;;</span>
+   <span class="p">};</span>
+
+   <span class="nl">pci:</span> <span class="nc">pci</span><span class="nf">@47110000</span> <span class="p">{</span>
+      <span class="nf">reg</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0x47110000</span> <span class="mh">0x100</span><span class="p">&gt;;</span>
+      <span class="nf">#interrupt-cells</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">1</span><span class="p">&gt;;</span>
+      <span class="nf">#size-cells</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">2</span><span class="p">&gt;;</span>
+      <span class="nf">#address-cells</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">3</span><span class="p">&gt;;</span>
+      <span class="nf">interrupt-map-mask</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0xf800</span> <span class="mi">0</span> <span class="mi">0</span> <span class="mi">7</span><span class="p">&gt;;</span>
+      <span class="nf">interrupt-map</span> <span class="o">=</span> <span class="p">&lt;</span>
+         <span class="cm">/* IDSEL 0x11 - PCI slot 1 */</span>
+         <span class="mh">0x8800</span> <span class="mi">0</span> <span class="mi">0</span> <span class="mi">1</span> <span class="o">&amp;</span>open_pic <span class="mi">2</span> <span class="mi">1</span> <span class="cm">/* INTA */</span>
+         <span class="mh">0x8800</span> <span class="mi">0</span> <span class="mi">0</span> <span class="mi">2</span> <span class="o">&amp;</span>open_pic <span class="mi">3</span> <span class="mi">1</span> <span class="cm">/* INTB */</span>
+         <span class="mh">0x8800</span> <span class="mi">0</span> <span class="mi">0</span> <span class="mi">3</span> <span class="o">&amp;</span>open_pic <span class="mi">4</span> <span class="mi">1</span> <span class="cm">/* INTC */</span>
+         <span class="mh">0x8800</span> <span class="mi">0</span> <span class="mi">0</span> <span class="mi">4</span> <span class="o">&amp;</span>open_pic <span class="mi">1</span> <span class="mi">1</span> <span class="cm">/* INTD */</span>
+         <span class="cm">/* IDSEL 0x12 - PCI slot 2 */</span>
+         <span class="mh">0x9000</span> <span class="mi">0</span> <span class="mi">0</span> <span class="mi">1</span> <span class="o">&amp;</span>open_pic <span class="mi">3</span> <span class="mi">1</span> <span class="cm">/* INTA */</span>
+         <span class="mh">0x9000</span> <span class="mi">0</span> <span class="mi">0</span> <span class="mi">2</span> <span class="o">&amp;</span>open_pic <span class="mi">4</span> <span class="mi">1</span> <span class="cm">/* INTB */</span>
+         <span class="mh">0x9000</span> <span class="mi">0</span> <span class="mi">0</span> <span class="mi">3</span> <span class="o">&amp;</span>open_pic <span class="mi">1</span> <span class="mi">1</span> <span class="cm">/* INTC */</span>
+         <span class="mh">0x9000</span> <span class="mi">0</span> <span class="mi">0</span> <span class="mi">4</span> <span class="o">&amp;</span>open_pic <span class="mi">2</span> <span class="mi">1</span> <span class="cm">/* INTD */</span>
+      <span class="p">&gt;;</span>
+   <span class="p">};</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>其中一个开放式 PIC 中断控制器被表示为具有 <em>interrupt-controller</em> 属性的中断控制器。</p>
+<p>中断映射表中的每一行由五个部分组成：子单元地址和中断指定符，这些被映射到具有指定父单元地址和中断指定符的<em>interrupt-parent</em>节点。</p>
+<ul>
+<li><p>例如，中断映射表的第一行指定了插槽 1 的 INTA 映射关系。该行的各个组件如下所示。</p>
+<div class="line-block">
+<div class="line">child unit address: <code class="docutils literal notranslate"><span class="pre">0x8800</span> <span class="pre">0</span> <span class="pre">0</span></code></div>
+<div class="line">child interrupt specifier: <code class="docutils literal notranslate"><span class="pre">1</span></code></div>
+<div class="line">interrupt parent: <code class="docutils literal notranslate"><span class="pre">&amp;open-pic</span></code></div>
+<div class="line">parent unit address: (empty because <code class="docutils literal notranslate"><span class="pre">#address-cells</span> <span class="pre">=</span> <span class="pre">&lt;0&gt;</span></code> in the
+open-pic node)</div>
+<div class="line">parent interrupt specifier: <code class="docutils literal notranslate"><span class="pre">2</span> <span class="pre">1</span></code></div>
+</div>
+<ul class="simple">
+<li><p>子单元地址为 <code class="docutils literal notranslate"><span class="pre">&lt;0x8800</span> <span class="pre">0</span> <span class="pre">0&gt;</span></code>。该值由三个32位字节编码，其确定方式取决于PCI控制器中 <em>#address-cells</em>属性的数值（值为3）。这三个字节代表了PCI总线绑定所定义的PCI地址。</p>
+<ul>
+<li><p>编码包括总线编号（0x0 &lt;&lt; 16）、设备编号（0x11 &lt;&lt; 11）以及功能编号（0x0 &lt;&lt; 8）。</p></li>
+</ul>
+</li>
+<li><p>子中断指定符为 <code class="docutils literal notranslate"><span class="pre">&lt;1&gt;</span></code>，它根据 PCI 绑定规范指定 INTA。这需要一个由 PCI 控制器的 <em>#interrupt-cells</em> 属性（值为 1）所指定的 32 位单元，该单元即为子中断域。</p></li>
+<li><p>中断父节点由一个 phandle 指定，该 phandle 指向插槽中的中断父节点，即 Open PIC 中断控制器。</p></li>
+<li><p>父节点没有单位地址，因为父中断域（open-pic节点）有…… <em>#address-cells</em> 值 <code class="docutils literal notranslate"><span class="pre">&lt;0&gt;</span></code>.</p></li>
+<li><p>父中断指定符为 <code class="docutils literal notranslate"><span class="pre">&lt;2</span> <span class="pre">1&gt;</span></code>。表示该中断指定符的单元格数量（两个单元格）由中断父节点上的 <em>#interrupt-cells</em> 属性决定，即 open-pic 节点。</p>
+<ul>
+<li><p>值 <code class="docutils literal notranslate"><span class="pre">&lt;2</span> <span class="pre">1&gt;</span></code> 是由设备绑定为 Open PIC 中断控制器指定的值（参见 <a class="reference internal" href="chapter4-device-bindings.html#sect-bindings-simple-bus"><span class="std std-numref">节 4.5</span></a>）。值 <code class="docutils literal notranslate"><span class="pre">&lt;2&gt;</span></code> 指定了中断控制器上连接 INTA 的物理中断源编号。值 <code class="docutils literal notranslate"><span class="pre">&lt;1&gt;</span></code> 指定了电平/感应编码。</p></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p>在这个示例中，interrupt-map-mask 属性的值为 <code class="docutils literal notranslate"><span class="pre">&lt;0xf800</span>
+<span class="pre">0</span> <span class="pre">0</span> <span class="pre">7&gt;</span></code>。在执行 <em>interrupt-map</em> 表中的查找之前，该掩码会被应用于子单元中断指定符。</p>
+<p>为了查找 INTB 中 IDSEL 0x12（插槽 2），功能 0x3 对应的开放 PIC 中断源编号，需执行以下步骤：</p>
+<ul class="simple">
+<li><p>子单元地址和中断指定符构成了该值。
+<code class="docutils literal notranslate"><span class="pre">&lt;0x9300</span> <span class="pre">0</span> <span class="pre">0</span> <span class="pre">2&gt;</span></code>.</p>
+<ul>
+<li><p>地址的编码包括总线编号（0x0 &lt;&lt; 16）、设备编号（0x12 &lt;&lt; 11）以及功能编号（0x3 &lt;&lt; 8）。</p></li>
+<li><p>中断指定符为 2，这是根据 PCI 规范对 INTB 的编码。</p></li>
+</ul>
+</li>
+<li><p>中断映射掩码值 <code class="docutils literal notranslate"><span class="pre">&lt;0xf800</span> <span class="pre">0</span> <span class="pre">0</span> <span class="pre">7&gt;</span></code> 被应用后，得到的结果是 <code class="docutils literal notranslate"><span class="pre">&lt;0x9000</span> <span class="pre">0</span> <span class="pre">0</span> <span class="pre">2&gt;</span></code>.</p></li>
+<li><p>该结果可在<em>interrupt-map</em>表中查询到，该表与父中断指定符<code class="docutils literal notranslate"><span class="pre">&lt;4</span> <span class="pre">1&gt;</span></code>相对应。</p></li>
+</ul>
+</section>
+</section>
+<section id="nexus-nodes-and-specifier-mapping">
+<span id="sect-nexus"></span><h2><span class="section-number">2.5. </span>Nexus 节点与指定器映射<a class="headerlink" href="#nexus-nodes-and-specifier-mapping" title="链接到此标题。">¶</a></h2>
+<section id="nexus-node-properties">
+<h3><span class="section-number">2.5.1. </span>Nexus 节点属性<a class="headerlink" href="#nexus-node-properties" title="链接到此标题。">¶</a></h3>
+<p>一个枢纽节点应具有<em>#&lt;specifier&gt;-cells</em>属性，其中&lt;specifier&gt;是某些规范符空间，例如‘gpio’、‘clock’、‘reset’等。</p>
+<section id="specifier-map">
+<h4><span class="section-number">2.5.1.1. </span>&lt;specifier&gt;-map<a class="headerlink" href="#specifier-map" title="链接到此标题。">¶</a></h4>
+<p>属性：<code class="docutils literal notranslate"><span class="pre">&lt;specifier&gt;-map</span></code></p>
+<p>值类型： <code class="docutils literal notranslate"><span class="pre">&lt;prop-encoded-array&gt;</span></code> 以任意数量的指定符映射条目进行编码。</p>
+<p>描述：</p>
+<blockquote>
+<div><p>A <em>&lt;specifier&gt;-map</em> 是节点中的一个属性，它连接了一个指定域与一组父指定域，并描述了子域中的指定项如何映射到各自的父域。</p>
+<p>该映射表实际上是一个表格，其中每一行都是一个包含三个组件的映射条目：<em>child specifier</em>、<em>specifier parent</em>和<em>parent specifier</em>。</p>
+<dl class="simple">
+<dt>子指定符</dt><dd><p>表示要映射的子节点的指定方式。指定此组件所需的 32 位单元数量由该节点的 <em>#&lt;specifier&gt;-cells</em> 属性来定义——包含 <em>&lt;specifier&gt;-map</em> 属性的节点就是该关联节点。</p>
+</dd>
+<dt>specifier parent</dt><dd><p>一个指向子域所映射到的指定父节点的<em>&lt;phandle&gt;</em>值。</p>
+</dd>
+<dt>父指定符</dt><dd><p>父域中的指定器。指定此组件所需的 32 位单元数量由指定器父节点的 <em>#&lt;specifier&gt;-cells</em> 属性来定义。</p>
+</dd>
+</dl>
+<p>查找操作是通过将指定符与映射表中的子指定符进行匹配来在映射表上执行的。由于指定符中的某些字段可能不相关或需要修改，因此在执行查找之前会应用一个掩码。该掩码定义在 <em>&lt;specifier&gt;-map-mask</em> 属性中（参见 <a class="reference internal" href="#sect-specifier-map-mask"><span class="std std-numref">节 2.5.1.2</span></a>）。</p>
+<p>同样，当指定器被映射时，单元指定器中的某些字段可能需要保持不变，并从子节点传递到父节点。在这种情况下，可以指定一个<em>&lt;specifier&gt;-map-pass-thru</em>属性（参见<a class="reference internal" href="#sect-specifier-map-pass-thru"><span class="std std-numref">节 2.5.1.3</span></a>），以对子指定器应用掩码，并复制与父单元指定器匹配的任何位。</p>
+</div></blockquote>
+</section>
+<section id="specifier-map-mask">
+<span id="sect-specifier-map-mask"></span><h4><span class="section-number">2.5.1.2. </span>&lt;specifier&gt;-map-mask<a class="headerlink" href="#specifier-map-mask" title="链接到此标题。">¶</a></h4>
+<p>属性：<code class="docutils literal notranslate"><span class="pre">&lt;specifier&gt;-map-mask</span></code></p>
+<p>值类型： <code class="docutils literal notranslate"><span class="pre">&lt;prop-encoded-array&gt;</span></code> 以位掩码形式编码</p>
+<p>描述：</p>
+<blockquote>
+<div><p>A <em>&lt;specifier&gt;-map-mask</em> 可以为一个连接节点指定属性。该属性指定了一个掩码，该掩码会与在指定的表中查找的子单元指定符进行与运算。 <em>&lt;specifier&gt;-map</em>
+属性。如果未指定此属性，则假定掩码为所有位都设置为 1 的掩码。</p>
+</div></blockquote>
+</section>
+<section id="specifier-map-pass-thru">
+<span id="sect-specifier-map-pass-thru"></span><h4><span class="section-number">2.5.1.3. </span>&lt;specifier&gt;-map-pass-thru<a class="headerlink" href="#specifier-map-pass-thru" title="链接到此标题。">¶</a></h4>
+<p>属性：<code class="docutils literal notranslate"><span class="pre">&lt;specifier&gt;-map-pass-thru</span></code></p>
+<p>值类型： <code class="docutils literal notranslate"><span class="pre">&lt;prop-encoded-array&gt;</span></code> 以位掩码形式编码</p>
+<p>描述：</p>
+<blockquote>
+<div><p>A <em>&lt;specifier&gt;-map-pass-thru</em> 可以为一个连接节点指定属性。该属性指定了应用于在所指定的表中查找的子单元指定器的掩码。 <em>&lt;specifier&gt;-map</em>
+属性。子单元指定器中的任何匹配位都会被复制到父指定器中。如果未指定此属性，则假定掩码为没有任何位被设置的掩码。</p>
+</div></blockquote>
+</section>
+<section id="specifier-cells">
+<h4><span class="section-number">2.5.1.4. </span>#&lt;specifier&gt;-cells<a class="headerlink" href="#specifier-cells" title="链接到此标题。">¶</a></h4>
+<p>属性：<code class="docutils literal notranslate"><span class="pre">#&lt;specifier&gt;-cells</span></code></p>
+<p>值类型：<code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p>
+<p>描述：</p>
+<blockquote>
+<div><p>这个 <em>#&lt;specifier&gt;-cells</em> 属性定义了编码一个域的指定符所需的单元数量。</p>
+</div></blockquote>
+</section>
+</section>
+<section id="specifier-mapping-example">
+<h3><span class="section-number">2.5.2. </span>规范映射示例<a class="headerlink" href="#specifier-mapping-example" title="链接到此标题。">¶</a></h3>
+<p>下图展示了设备树的一部分结构，其中包含两个GPIO控制器，以及用于描述通过板上的连接器将几个GPIO引脚连接到设备的示例规范映射。扩展设备节点位于连接器节点的一侧，而配备两个GPIO控制器的SoC则位于连接器的另一侧。</p>
+<div class="highlight-dts notranslate" id="example-specifier-mapping"><div class="highlight"><pre><span></span><span class="nc">soc</span> <span class="p">{</span>
+        <span class="nl">soc_gpio1:</span> <span class="nc">gpio-controller1</span> <span class="p">{</span>
+                <span class="nf">#gpio-cells</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">2</span><span class="p">&gt;;</span>
+        <span class="p">};</span>
+
+        <span class="nl">soc_gpio2:</span> <span class="nc">gpio-controller2</span> <span class="p">{</span>
+                <span class="nf">#gpio-cells</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">2</span><span class="p">&gt;;</span>
+        <span class="p">};</span>
+<span class="p">};</span>
+
+<span class="nl">connector:</span> <span class="nc">connector</span> <span class="p">{</span>
+        <span class="nf">#gpio-cells</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">2</span><span class="p">&gt;;</span>
+        <span class="nf">gpio-map</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mi">0</span> <span class="mi">0</span> <span class="o">&amp;</span>soc_gpio1 <span class="mi">1</span> <span class="mi">0</span><span class="p">&gt;,</span>
+                   <span class="p">&lt;</span><span class="mi">1</span> <span class="mi">0</span> <span class="o">&amp;</span>soc_gpio2 <span class="mi">4</span> <span class="mi">0</span><span class="p">&gt;,</span>
+                   <span class="p">&lt;</span><span class="mi">2</span> <span class="mi">0</span> <span class="o">&amp;</span>soc_gpio1 <span class="mi">3</span> <span class="mi">0</span><span class="p">&gt;,</span>
+                   <span class="p">&lt;</span><span class="mi">3</span> <span class="mi">0</span> <span class="o">&amp;</span>soc_gpio2 <span class="mi">2</span> <span class="mi">0</span><span class="p">&gt;;</span>
+        <span class="nf">gpio-map-mask</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0xf</span> <span class="mh">0x0</span><span class="p">&gt;;</span>
+        <span class="nf">gpio-map-pass-thru</span> <span class="o">=</span> <span class="p">&lt;</span><span class="mh">0x0</span> <span class="mh">0x1</span><span class="p">&gt;;</span>
+<span class="p">};</span>
+
+<span class="nc">expansion_device</span> <span class="p">{</span>
+        <span class="nf">reset-gpios</span> <span class="o">=</span> <span class="p">&lt;</span><span class="o">&amp;</span>connector <span class="mi">2</span> GPIO_ACTIVE_LOW<span class="p">&gt;;</span>
+<span class="p">};</span>
+</pre></div>
+</div>
+<p>gpio-map 表中的每一行由三部分组成：子单元指定符，该指定符映射到一个带有父指定符的 <em>gpio-controller</em> 节点。</p>
+<ul>
+<li><p>例如，specifier-map 表的第一行指定了连接器上 GPIO 0 的映射关系。该行的各个组件如下所示。</p>
+<div class="line-block">
+<div class="line">child specifier: <code class="docutils literal notranslate"><span class="pre">0</span> <span class="pre">0</span></code></div>
+<div class="line">specifier parent: <code class="docutils literal notranslate"><span class="pre">&amp;soc_gpio1</span></code></div>
+<div class="line">parent specifier: <code class="docutils literal notranslate"><span class="pre">1</span> <span class="pre">0</span></code></div>
+</div>
+<ul class="simple">
+<li><p>子指定符为 <code class="docutils literal notranslate"><span class="pre">&lt;0</span> <span class="pre">0&gt;</span></code>，它用于指定连接器中的 GPIO 0，该字段包含 <em>flags</em>位和 <code class="docutils literal notranslate"><span class="pre">0</span></code>。根据连接器节点的 <em>#gpio-cells</em>属性规定，这需要两个 32 位单元，这是子指定符域的组成部分。</p></li>
+<li><p>指定器父节点由一个 phandle 指定，该 phandle 指向连接器中的指定器父节点，即 SoC 中第一个 GPIO 控制器。</p></li>
+<li><p>父指定符为 <code class="docutils literal notranslate"><span class="pre">&lt;1</span> <span class="pre">0&gt;</span></code>。表示 gpio 指定符的单元格数量（两个单元格）由父指定符上的 <em>#gpio-cells</em> 属性决定，该属性对应 soc_gpio1 节点。</p>
+<ul>
+<li><p>值 <code class="docutils literal notranslate"><span class="pre">&lt;1</span> <span class="pre">0&gt;</span></code> 是由 GPIO 控制器设备绑定指定的数值。值 <code class="docutils literal notranslate"><span class="pre">&lt;1&gt;</span></code> 指定了 GPIO 控制器上与连接器上的 GPIO 0相连的 GPIO 引脚号。值 <code class="docutils literal notranslate"><span class="pre">&lt;0&gt;</span></code> 指定了标志（低电平有效、高电平有效等）。</p></li>
+</ul>
+</li>
+</ul>
+</li>
+</ul>
+<p>在这个示例中，<em>gpio-map-mask</em>属性的值为<code class="docutils literal notranslate"><span class="pre">&lt;0xf</span> <span class="pre">0&gt;</span></code>。在执行 <em>gpio-map</em>表的查找之前，该掩码会被应用于子单元指定符。同样，<em>gpio-map-pass-thru</em>属性的值为<code class="docutils literal notranslate"><span class="pre">&lt;0x0</span> <span class="pre">0x1&gt;</span></code>。在将子单元指定符映射到父单元指定符时，该掩码会被应用于子单元指定符。此掩码中设置的任何位都会被清除出父单元指定符，并从子单元指定符复制到父单元指定符。</p>
+<p>为了从扩展设备的 reset-gpios 属性中查询 GPIO 2 的连接器指定源编号，需执行以下步骤：</p>
+<ul class="simple">
+<li><p>子指定符构成值 <code class="docutils literal notranslate"><span class="pre">&lt;2</span> <span class="pre">GPIO_ACTIVE_LOW&gt;</span></code>.</p>
+<ul>
+<li><p>根据 GPIO 绑定规范，该指定器正在使用低电平有效的标志来编码 GPIO 2。</p></li>
+</ul>
+</li>
+<li><p>这个 <em>gpio-map-mask</em> 值 <code class="docutils literal notranslate"><span class="pre">&lt;0xf</span> <span class="pre">0x0&gt;</span></code> 与子指定符进行AND运算，得到结果 <code class="docutils literal notranslate"><span class="pre">&lt;0x2</span> <span class="pre">0&gt;</span></code>.</p></li>
+<li><p>结果会在<em>gpio-map</em>表中查询到，该表与父指定符<code class="docutils literal notranslate"><span class="pre">&lt;3</span> <span class="pre">0&gt;</span></code>和&amp;soc gpio1<em>phandle</em>相对应。</p></li>
+<li><p>这个 <em>gpio-map-pass-thru</em> 值 <code class="docutils literal notranslate"><span class="pre">&lt;0x0</span> <span class="pre">0x1&gt;</span></code> 被反转并与在父规范中发现的AND操作符进行连接 <em>gpio-map</em> 表，导致 <code class="docutils literal notranslate"><span class="pre">&lt;3</span> <span class="pre">0&gt;</span></code>子指定符与……进行AND运算 <em>gpio-map-pass-thru</em> 掩模，成型
+<code class="docutils literal notranslate"><span class="pre">&lt;0</span> <span class="pre">GPIO_ACTIVE_LOW&gt;</span></code> 然后与已清除的父指定符进行或运算。
+<code class="docutils literal notranslate"><span class="pre">&lt;3</span> <span class="pre">0&gt;</span></code> 导致 <code class="docutils literal notranslate"><span class="pre">&lt;3</span> <span class="pre">GPIO_ACTIVE_LOW&gt;</span></code>.</p></li>
+<li><p>指定符 <code class="docutils literal notranslate"><span class="pre">&lt;3</span> <span class="pre">GPIO_ACTIVE_LOW&gt;</span></code> 被附加到映射的 <em>phandle</em> &amp;soc gpio1 上，从而形成 <code class="docutils literal notranslate"><span class="pre">&lt;&amp;soc_gpio1</span> <span class="pre">3</span> <span class="pre">GPIO_ACTIVE_LOW&gt;</span></code>。</p></li>
+</ul>
+</section>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="index.html">
+              <img class="logo" src="_static/devicetree-logo.svg" alt="Devicetree 规范 的 Logo"/>
+            </a></p>
+<h1 class="logo"><a href="index.html">Devicetree 规范</a></h1>
+
+
+
+
+
+
+
+
+<h3>导航</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="chapter1-introduction.html">1. 简介</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">2. 设备树</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#overview">2.1. 概述</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#devicetree-structure-and-conventions">2.2. 设备树结构与约定</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#node-names">2.2.1. 节点名称</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#generic-names-recommendation">2.2.2. 节点名称的有效字符</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#path-names">2.2.3. 通用名称建议</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#properties">2.2.4. 路径名称</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#standard-properties">2.3. 属性名称的有效字符</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#compatible">2.3.1. 属性值</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#model">2.3.2. 属性值</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#phandle">2.3.3. 标准属性</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#status">2.3.4. 兼容</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#address-cells-and-size-cells">2.3.5. 型号</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#reg">2.3.6. phandle</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#virtual-reg">2.3.7. 状态</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ranges">2.3.8. status 属性的值</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dma-ranges">2.3.9. #address-cells 和 #size-cells</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dma-coherent">2.3.10. reg</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#dma-noncoherent">2.3.11. 虚拟寄存器</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#name-deprecated">2.3.12. 范围</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#device-type-deprecated">2.3.13. dma-ranges</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#interrupts-and-interrupt-mapping">2.4. dma-coherent</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#properties-for-interrupt-generating-devices">2.4.1. dma-noncoherent</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#properties-for-interrupt-controllers">2.4.2. 中断生成设备的属性</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#interrupt-nexus-properties">2.4.3. 中断扩展</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#interrupt-mapping-example">2.4.4. 中断枢纽属性</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#nexus-nodes-and-specifier-mapping">2.5. 中断映射</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#nexus-node-properties">2.5.1. interrupt-map-mask</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#specifier-mapping-example">2.5.2. &lt;specifier&gt;-map</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="chapter3-devicenodes.html">3. 设备节点要求</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chapter4-device-bindings.html">4. 设备绑定</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chapter5-flattened-format.html">5. 扁平化设备树（DTB）格式</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chapter6-source-language.html">6. 设备树源文件（DTS）格式（版本 1）</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="chapter1-introduction.html" title="上一章"><span class="section-number">1. </span>简介</a></li>
+      <li>Next: <a href="chapter3-devicenodes.html" title="下一章"><span class="section-number">3. </span>设备节点要求</a></li>
+  </ul></li>
+</ul>
+</div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">快速搜索</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="提交" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2016,2017, devicetree.org.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.1</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="_sources/chapter2-devicetree-basics.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>

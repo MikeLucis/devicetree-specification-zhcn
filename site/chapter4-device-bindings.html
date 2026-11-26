@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN" data-content_root="./">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>设备绑定 &#8212; Devicetree 规范 0.4 中文版</title>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=03e43079" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
+    <link rel="stylesheet" type="text/css" href="_static/graphviz.css?v=4ae1632d" />
+    <link rel="stylesheet" type="text/css" href="_static/zh-layout.css?v=a2db6251" />
+    <script src="_static/documentation_options.js?v=f9078f17"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
+    <script src="_static/translations.js?v=540d3cec"></script>
+    <link rel="icon" href="_static/devicetree-favicon.png"/>
+    <link rel="search" title="搜索" href="search.html" />
+    <link rel="next" title="5. 扁平化设备树（DTB）格式" href="chapter5-flattened-format.html" />
+    <link rel="prev" title="3. 设备节点要求" href="chapter3-devicenodes.html" />
+   
+  <link rel="stylesheet" href="_static/custom.css" type="text/css" />
+  
+
+  
+  
+
+  </head><body>
+  
+
+    <div class="document">
+      <div class="documentwrapper">
+        <div class="bodywrapper">
+          
+
+          <div class="body" role="main">
+            
+  <section id="device-bindings">
+<span id="chapter-device-bindings"></span><h1><span class="section-number">4. </span>设备绑定<a class="headerlink" href="#device-bindings" title="链接到此标题。">¶</a></h1>
+<p>本章包含了对设备树中特定类型和类别的设备表示方式的要求，这些要求被称为绑定。设备节点的兼容属性描述了该节点遵循的具体绑定（或绑定组合）。</p>
+<p>绑定可以被视为彼此的扩展。例如，新的总线类型可以定义为简单总线绑定的扩展。在这种情况下，“兼容”属性会包含多个字符串，用于标识每个绑定——从最具体到最通用的顺序（参见<a class="reference internal" href="chapter2-devicetree-basics.html#sect-standard-properties-compatible"><span class="std std-numref">节 2.3.1</span></a>，兼容）。</p>
+<section id="binding-guidelines">
+<h2><span class="section-number">4.1. </span>绑定指南<a class="headerlink" href="#binding-guidelines" title="链接到此标题。">¶</a></h2>
+<section id="general-principles">
+<h3><span class="section-number">4.1.1. </span>基本原则<a class="headerlink" href="#general-principles" title="链接到此标题。">¶</a></h3>
+<p>在为设备创建新的设备树表示时，应创建一个能够完全描述该设备所需属性和值的绑定。这组属性应具有足够的描述性，以便为设备驱动程序提供所需的设备信息。</p>
+<p>一些推荐做法包括：</p>
+<ol class="arabic">
+<li><p>使用 <a class="reference internal" href="chapter2-devicetree-basics.html#sect-standard-properties-compatible"><span class="std std-numref">节 2.3.1</span></a> 中描述的规范定义兼容字符串。</p></li>
+<li><p>对于新设备，应适用<a class="reference internal" href="chapter2-devicetree-basics.html#sect-standard-properties"><span class="std std-numref">节 2.3</span></a>和<a class="reference internal" href="chapter2-devicetree-basics.html#sect-interrupts"><span class="std std-numref">节 2.4</span></a>中定义的标准属性。通常，这种使用至少包括<code class="docutils literal notranslate"><span class="pre">reg</span></code>和<code class="docutils literal notranslate"><span class="pre">interrupts</span></code>属性。</p></li>
+<li><p>如果新设备属于 DTSpec 定义的设备类别之一，请使用 <a class="reference internal" href="#chapter-device-bindings"><span class="std std-numref">节 4</span></a>（设备绑定）中规定的规范。</p></li>
+<li><p>使用 <a class="reference internal" href="#sect-misc-properties"><span class="std std-numref">节 4.1.2</span></a>中规定的各种属性约定（如适用）。</p></li>
+<li><p>如果绑定需要新的属性，建议的属性名称格式为：<code class="docutils literal notranslate"><span class="pre">&quot;&lt;company&gt;,&lt;property-name&gt;&quot;</span></code>，其中<code class="docutils literal notranslate"><span class="pre">&lt;company&gt;</span></code>是OUI或类似股票代码这样的简短唯一字符串，用于标识绑定的创建者。</p>
+<p>示例：<code class="docutils literal notranslate"><span class="pre">&quot;ibm,ppc-interrupt-server#s&quot;</span></code></p>
+</li>
+</ol>
+</section>
+<section id="miscellaneous-properties">
+<span id="sect-misc-properties"></span><h3><span class="section-number">4.1.2. </span>杂项属性<a class="headerlink" href="#miscellaneous-properties" title="链接到此标题。">¶</a></h3>
+<p>本节定义了一些可能适用于多种类型设备和设备类别的常用属性列表。将这些属性定义在这里是为了便于名称和使用的标准化。</p>
+<section id="clock-frequency-property">
+<h4><span class="section-number">4.1.2.1. </span>时钟频率属性<a class="headerlink" href="#clock-frequency-property" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default" id="id3">
+<caption><span class="caption-text">时钟频率属性</span><a class="headerlink" href="#id3" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">clock-frequency</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>值类型</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;prop-encoded-array&gt;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>描述</p></td>
+<td><p>指定时钟的频率，单位为赫兹。该值以两种形式中的一种表示，即<code class="docutils literal notranslate"><span class="pre">&lt;prop-encoded-array&gt;</span></code>。</p>
+<p>一个由1个<code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code>组成的32位整数，用于指定频率。</p>
+<p>一个表示为 <code class="docutils literal notranslate"><span class="pre">&lt;u64&gt;</span></code>的64位整数，用于指定频率。</p>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="reg-shift-property">
+<h4><span class="section-number">4.1.2.2. </span>reg-shift 属性<a class="headerlink" href="#reg-shift-property" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default" id="id4">
+<caption><span class="caption-text">reg-shift 属性</span><a class="headerlink" href="#id4" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">reg-shift</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>值类型</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>描述</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">reg-shift</span></code>属性提供了一种机制，用于表示在除寄存器之间字节数之外其他方面都相同的设备。<code class="docutils literal notranslate"><span class="pre">reg-shift</span></code>属性用字节数指定了离散设备寄存器之间的间隔距离。单个寄存器的位置通过以下公式计算：“寄存器地址” &lt;&lt; reg-shift。如果未指定，则默认值为0。</p>
+<p>例如，在一个系统中，有16540个UART寄存器位于地址0x0、0x4、0x8、0xC、0x10、0x14、0x18和0x1C处，此时会使用<code class="docutils literal notranslate"><span class="pre">reg-shift</span> <span class="pre">=</span> <span class="pre">&lt;2&gt;</span></code>属性来指定寄存器的位置。</p>
+</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="label-property">
+<h4><span class="section-number">4.1.2.3. </span>标签属性<a class="headerlink" href="#label-property" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default" id="id5">
+<caption><span class="caption-text">标签属性</span><a class="headerlink" href="#id5" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">label</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>值类型</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;string&gt;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>描述</p></td>
+<td><p>标签属性定义了一个可供人类阅读的字符串，用于描述设备。给定设备的绑定则指定了该属性在该设备上的确切含义。</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</section>
+<section id="serial-devices">
+<h2><span class="section-number">4.2. </span>串行设备<a class="headerlink" href="#serial-devices" title="链接到此标题。">¶</a></h2>
+<section id="serial-class-binding">
+<h3><span class="section-number">4.2.1. </span>串行类绑定<a class="headerlink" href="#serial-class-binding" title="链接到此标题。">¶</a></h3>
+<p>串行设备类别包括各种类型的点对点串行线路设备。串行线路设备的示例包括 8250 UART、16550 UART、HDLC 设备和 BISYNC 设备。在大多数情况下，符合 RS-232 标准的硬件都属于串行设备类别。</p>
+<p>I<sup>2</sup>C 和 SPI（串行外设接口）设备不应被表示为串行端口设备，因为它们有自己特定的表示方式。</p>
+<section id="id1">
+<h4><span class="section-number">4.2.1.1. </span>时钟频率属性<a class="headerlink" href="#id1" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default" id="id6">
+<caption><span class="caption-text">时钟频率属性</span><a class="headerlink" href="#id6" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">clock-frequency</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>值类型</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>描述</p></td>
+<td><p>指定波特率生成器输入时钟的频率（以赫兹为单位）。</p></td>
+</tr>
+<tr class="row-even"><td><p>示例</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">clock-frequency</span> <span class="pre">=</span> <span class="pre">&lt;100000000&gt;;</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="current-speed-property">
+<h4><span class="section-number">4.2.1.2. </span>当前速度属性<a class="headerlink" href="#current-speed-property" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default" id="id7">
+<caption><span class="caption-text">当前速度属性</span><a class="headerlink" href="#id7" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">current-speed</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>值类型</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>描述</p></td>
+<td><p>指定串行设备的当前传输速率，单位为每秒比特数。如果启动程序已初始化了串行设备，则应该设置此属性。</p></td>
+</tr>
+<tr class="row-even"><td><p>示例</p></td>
+<td><p>115,200 波特：<code class="docutils literal notranslate"><span class="pre">current-speed</span> <span class="pre">=</span> <span class="pre">&lt;115200&gt;;</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="national-semiconductor-16450-16550-compatible-uart-requirements">
+<h3><span class="section-number">4.2.2. </span>National Semiconductor 16450/16550 兼容 UART 要求<a class="headerlink" href="#national-semiconductor-16450-16550-compatible-uart-requirements" title="链接到此标题。">¶</a></h3>
+<p>与National Semiconductor 16450/16550 UART（通用异步收发器）兼容的串行设备，应在设备树中使用以下属性进行表示。</p>
+<table class="docutils align-default" id="id8">
+<caption><span class="caption-text">ns16550 UART 属性</span><a class="headerlink" href="#id8" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性名称</p></th>
+<th class="head"><p>使用说明</p></th>
+<th class="head"><p>值类型</p></th>
+<th class="head"><p>定义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compatible</span></code></p></td>
+<td><p>R</p></td>
+<td><p>&lt;string list&gt;</p></td>
+<td><p>值应包括“ns16550”。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">clock-frequency</span></code></p></td>
+<td><p>R</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定波特率发生器输入时钟的频率（单位：赫兹）。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">current-speed</span></code></p></td>
+<td><p>OR</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定当前串行设备的速度，以每秒比特数表示。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reg</span></code></p></td>
+<td><p>R</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;prop</span> <span class="pre">encoded</span>
+<span class="pre">array&gt;</span></code></p></td>
+<td><p>指定了父总线地址空间中寄存器设备的物理地址。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">interrupts</span></code></p></td>
+<td><p>OR</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;prop</span> <span class="pre">encoded</span>
+<span class="pre">array&gt;</span></code></p></td>
+<td><p>指定该设备生成的中断。中断属性的值由一个或多个中断说明符组成。中断说明符的格式由描述节点中断父节点的绑定文档定义。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reg-shift</span></code></p></td>
+<td><p>O</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>指定了离散设备寄存器之间的间隔以字节为单位。各个寄存器的位置通过以下公式计算：<code class="docutils literal notranslate"><span class="pre">&quot;registers</span> <span class="pre">address&quot;</span>
+<span class="pre">&lt;&lt;</span> <span class="pre">reg-shift</span></code>。如果未指定，则默认值为 0。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">virtual-reg</span></code></p></td>
+<td><p>SD</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code> 或 <code class="docutils literal notranslate"><span class="pre">&lt;u64&gt;</span></code></p></td>
+<td><p>参见 <a class="reference internal" href="chapter2-devicetree-basics.html#sect-standard-properties-virtual-reg"><span class="std std-numref">节 2.3.7</span></a>。指定一个有效地址，该地址映射到 <code class="docutils literal notranslate"><span class="pre">reg</span></code> 属性中指定的第一个物理地址。如果此设备节点是系统的控制台，则必须使用该属性。</p></td>
+</tr>
+<tr class="row-odd"><td colspan="4"><p>使用说明：R=必需，O=可选，OR=可选但推荐，SD=参见定义</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>所有其他标准属性（<a class="reference internal" href="chapter2-devicetree-basics.html#sect-standard-properties"><span class="std std-numref">节 2.3</span></a>）都是允许的，但属于可选。</p>
+</div>
+</section>
+</section>
+<section id="network-devices">
+<h2><span class="section-number">4.3. </span>网络设备<a class="headerlink" href="#network-devices" title="链接到此标题。">¶</a></h2>
+<p>网络设备是面向数据包的通信设备。这类设备被假定为实现了OSI模型七层中的数据链路层（第2层），并使用媒体访问控制（MAC）地址。网络设备的例子包括以太网、FDDI、802.11和令牌环网。</p>
+<section id="network-class-binding">
+<h3><span class="section-number">4.3.1. </span>网络类绑定<a class="headerlink" href="#network-class-binding" title="链接到此标题。">¶</a></h3>
+<section id="address-bits-property">
+<h4><span class="section-number">4.3.1.1. </span>地址位属性<a class="headerlink" href="#address-bits-property" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default" id="id9">
+<caption><span class="caption-text">地址位属性</span><a class="headerlink" href="#id9" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">address-bits</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>值类型</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>描述</p></td>
+<td><p>指定了用于寻址由该节点描述的设备所需的地址位数。此属性规定了MAC地址中的位数。如果未指定，则默认值为48。</p></td>
+</tr>
+<tr class="row-even"><td><p>示例</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">address-bits</span> <span class="pre">=</span> <span class="pre">&lt;48&gt;;</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="local-mac-address-property">
+<h4><span class="section-number">4.3.1.2. </span>local-mac-address 属性<a class="headerlink" href="#local-mac-address-property" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default" id="id10">
+<caption><span class="caption-text">local-mac-address 属性</span><a class="headerlink" href="#id10" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">local-mac-address</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>值类型</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;prop-encoded-array&gt;</span></code> 被编码为十六进制数字数组。</p></td>
+</tr>
+<tr class="row-odd"><td><p>描述</p></td>
+<td><p>指定了分配给包含此属性的节点所描述的网络设备的MAC地址。</p></td>
+</tr>
+<tr class="row-even"><td><p>示例</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">local-mac-address</span> <span class="pre">=</span> <span class="pre">[</span> <span class="pre">00</span> <span class="pre">00</span> <span class="pre">12</span> <span class="pre">34</span> <span class="pre">56</span> <span class="pre">78</span> <span class="pre">];</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="mac-address-property">
+<h4><span class="section-number">4.3.1.3. </span>mac-address 属性<a class="headerlink" href="#mac-address-property" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default" id="id11">
+<caption><span class="caption-text">mac-address 属性</span><a class="headerlink" href="#id11" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">mac-address</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>值类型</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;prop-encoded-array&gt;</span></code> 被编码为十六进制数字数组。</p></td>
+</tr>
+<tr class="row-odd"><td><p>描述</p></td>
+<td><p>指定启动程序最后一次使用的MAC地址。当启动程序分配给设备的MAC地址与local-mac-address属性不同时，应使用此属性。仅当该值与local-mac-address属性的值不同时，才使用此属性。</p></td>
+</tr>
+<tr class="row-even"><td><p>示例</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mac-address</span> <span class="pre">=</span> <span class="pre">[</span> <span class="pre">02</span> <span class="pre">03</span> <span class="pre">04</span> <span class="pre">05</span> <span class="pre">06</span> <span class="pre">07</span> <span class="pre">];</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="max-frame-size-property">
+<h4><span class="section-number">4.3.1.4. </span>最大帧大小属性<a class="headerlink" href="#max-frame-size-property" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default" id="id12">
+<caption><span class="caption-text">最大帧大小属性</span><a class="headerlink" href="#id12" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">max-frame-size</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>值类型</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>描述</p></td>
+<td><p>规定了物理接口可以发送和接收的最大数据包长度（以字节为单位）。</p></td>
+</tr>
+<tr class="row-even"><td><p>示例</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">max-frame-size</span> <span class="pre">=</span> <span class="pre">&lt;1518&gt;;</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+<section id="ethernet-specific-considerations">
+<h3><span class="section-number">4.3.2. </span>以太网特定注意事项<a class="headerlink" href="#ethernet-specific-considerations" title="链接到此标题。">¶</a></h3>
+<p>基于 IEEE 802.3 局域网标准集合（统称为以太网）的网络设备，除了根据网络设备类别规定的属性外，还可以使用以下属性在设备树中表示。</p>
+<p>本节列出的属性是对网络设备类别中已列出属性的补充。</p>
+<section id="max-speed-property">
+<h4><span class="section-number">4.3.2.1. </span>最大速度属性<a class="headerlink" href="#max-speed-property" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default" id="id13">
+<caption><span class="caption-text">最大速度属性</span><a class="headerlink" href="#id13" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">max-speed</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>值类型</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>描述</p></td>
+<td><p>指定了设备支持的最大速度（以兆比特每秒为单位）。</p></td>
+</tr>
+<tr class="row-even"><td><p>示例</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">max-speed</span> <span class="pre">=</span> <span class="pre">&lt;1000&gt;;</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="phy-connection-type-property">
+<h4><span class="section-number">4.3.2.2. </span>phy-connection-type 属性<a class="headerlink" href="#phy-connection-type-property" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default" id="id14">
+<caption><span class="caption-text">phy-connection-type 属性</span><a class="headerlink" href="#id14" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">phy-connection-type</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>值类型</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;string&gt;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>描述</p></td>
+<td><p>指定以太网设备与物理层（PHY）设备之间的接口类型。此属性的具体值取决于实现方式。</p>
+<p>推荐值如下表所示。</p>
+</td>
+</tr>
+<tr class="row-even"><td><p>示例</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">phy-connection-type</span> <span class="pre">=</span> <span class="pre">&quot;mii&quot;;</span></code></p></td>
+</tr>
+</tbody>
+</table>
+<table class="docutils align-default" id="id15">
+<caption><span class="caption-text">phy-connection-type 属性的值定义</span><a class="headerlink" href="#id15" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>连接类型</p></th>
+<th class="head"><p>值</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>媒体独立接口</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">mii</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>简化媒体独立接口</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rmii</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>千兆媒体独立接口</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">gmii</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>降频千兆媒体独立</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rgmii</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>带有内部延迟的 rgmii</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rgmii-id</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>仅发送时具有内部延迟的 rgmii</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rgmii-txid</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>仅接收端有内部延迟的 rgmii</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rgmii-rxid</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>十位接口</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">tbi</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>缩减的十位接口</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rtbi</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>串行媒体独立接口</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">smii</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>串行千兆媒体独立接口</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">sgmii</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>反向媒体独立接口</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">rev-mii</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>10吉比特媒体独立接口</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">xgmii</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>同轴传输多媒体</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">moca</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>四路串行千兆媒体独立接口</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">qsgmii</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>Turbo 缩减千兆媒体独立接口</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">trgmii</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="phy-handle-property">
+<h4><span class="section-number">4.3.2.3. </span>phy-handle 属性<a class="headerlink" href="#phy-handle-property" title="链接到此标题。">¶</a></h4>
+<table class="docutils align-default" id="id16">
+<caption><span class="caption-text">phy-handle 属性</span><a class="headerlink" href="#id16" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性</p></th>
+<th class="head"><p><code class="docutils literal notranslate"><span class="pre">phy-handle</span></code></p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p>值类型</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;phandle&gt;</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>描述</p></td>
+<td><p>指定了指向一个节点的引用，该节点代表连接到此以太网设备的物理层（PHY）设备。当以太网设备连接到物理层设备时，此属性是必需的。</p></td>
+</tr>
+<tr class="row-even"><td><p>示例</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">phy-handle</span> <span class="pre">=</span> <span class="pre">&lt;&amp;PHY0&gt;;</span></code></p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+</section>
+<section id="power-isa-open-pic-interrupt-controllers">
+<h2><span class="section-number">4.4. </span>Power ISA 开放 PIC 中断控制器<a class="headerlink" href="#power-isa-open-pic-interrupt-controllers" title="链接到此标题。">¶</a></h2>
+<p>本节规定了表示开放PIC兼容中断控制器的要求。开放PIC中断控制器实现了由AMD和Cyrix共同开发的开放PIC架构，并规范于《开放可编程中断控制器（PIC）寄存器接口规范》第1.2版中。 <a class="reference internal" href="references.html#b18" id="id2"><span>[b18]</span></a>.</p>
+<p>Open PIC 中断域中的中断指定符由两个单元编码。第一个单元定义中断编号，第二个单元定义感知和级别信息。</p>
+<p>感知和电平信息应在中断指示符中按以下方式编码：</p>
+<blockquote>
+<div><div class="highlight-none notranslate"><div class="highlight"><pre><span></span>0 = low to high edge sensitive type enabled
+1 = active low level sensitive type enabled
+2 = active high level sensitive type enabled
+3 = high to low edge sensitive type enabled
+</pre></div>
+</div>
+</div></blockquote>
+<table class="docutils align-default" id="id17">
+<caption><span class="caption-text">Open-PIC 属性</span><a class="headerlink" href="#id17" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性名称</p></th>
+<th class="head"><p>使用说明</p></th>
+<th class="head"><p>值类型</p></th>
+<th class="head"><p>定义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compatible</span></code></p></td>
+<td><p>R</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;string&gt;</span></code></p></td>
+<td><p>值应包括<code class="docutils literal notranslate"><span class="pre">&quot;open-pic&quot;</span></code>。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">reg</span></code></p></td>
+<td><p>R</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;prop</span> <span class="pre">encoded</span>
+<span class="pre">array&gt;</span></code></p></td>
+<td><p>指定了父总线地址空间中寄存器设备的物理地址。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">interrupt-controller</span></code></p></td>
+<td><p>R</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;empty&gt;</span></code></p></td>
+<td><p>指定该节点为中断控制器。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">#interrupt-cells</span></code></p></td>
+<td><p>R</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>应为 2。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">#address-cells</span></code></p></td>
+<td><p>R</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;u32&gt;</span></code></p></td>
+<td><p>应为 0。</p></td>
+</tr>
+<tr class="row-odd"><td colspan="4"><p>使用说明：R=必需，O=可选，OR=可选但推荐，SD=参见定义</p></td>
+</tr>
+</tbody>
+</table>
+<div class="admonition note">
+<p class="admonition-title">备注</p>
+<p>所有其他标准属性（<a class="reference internal" href="chapter2-devicetree-basics.html#sect-standard-properties"><span class="std std-numref">节 2.3</span></a>）都是允许的，但属于可选。</p>
+</div>
+</section>
+<section id="simple-bus-compatible-value">
+<span id="sect-bindings-simple-bus"></span><h2><span class="section-number">4.5. </span>简单总线兼容值<a class="headerlink" href="#simple-bus-compatible-value" title="链接到此标题。">¶</a></h2>
+<p>片上系统处理器可能具有无法探测设备的内部I/O总线。总线上的设备可以直接访问，无需额外配置。这种类型的总线被表示为一个节点，其兼容值为“简单总线”。</p>
+<table class="docutils align-default" id="id18">
+<caption><span class="caption-text">简单总线兼容节点属性</span><a class="headerlink" href="#id18" title="链接到此表格。">¶</a></caption>
+<thead>
+<tr class="row-odd"><th class="head"><p>属性名称</p></th>
+<th class="head"><p>使用说明</p></th>
+<th class="head"><p>值类型</p></th>
+<th class="head"><p>定义</p></th>
+</tr>
+</thead>
+<tbody>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">compatible</span></code></p></td>
+<td><p>R</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;string&gt;</span></code></p></td>
+<td><p>该值应包括“简单总线”。</p></td>
+</tr>
+<tr class="row-odd"><td><p><code class="docutils literal notranslate"><span class="pre">ranges</span></code></p></td>
+<td><p>R</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;prop</span> <span class="pre">encoded</span>
+<span class="pre">array&gt;</span></code></p></td>
+<td><p>此属性表示父地址与子地址空间之间的映射（参见<a class="reference internal" href="chapter2-devicetree-basics.html#sect-standard-properties-ranges"><span class="std std-numref">节 2.3.8</span></a>，范围）。</p></td>
+</tr>
+<tr class="row-even"><td><p><code class="docutils literal notranslate"><span class="pre">nonposted-mmio</span></code></p></td>
+<td><p>O</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">&lt;empty&gt;</span></code></p></td>
+<td><p>规定该总线的直接子节点在 MMIO 范围内应使用非发布式内存访问（即非发布式映射模式）。</p></td>
+</tr>
+<tr class="row-odd"><td colspan="4"><p>使用说明：R=必需，O=可选，OR=可选但推荐，SD=参见定义</p></td>
+</tr>
+</tbody>
+</table>
+</section>
+</section>
+
+
+          </div>
+          
+        </div>
+      </div>
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
+        <div class="sphinxsidebarwrapper">
+            <p class="logo"><a href="index.html">
+              <img class="logo" src="_static/devicetree-logo.svg" alt="Devicetree 规范 的 Logo"/>
+            </a></p>
+<h1 class="logo"><a href="index.html">Devicetree 规范</a></h1>
+
+
+
+
+
+
+
+
+<h3>导航</h3>
+<ul class="current">
+<li class="toctree-l1"><a class="reference internal" href="chapter1-introduction.html">1. 简介</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chapter2-devicetree-basics.html">2. 设备树</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chapter3-devicenodes.html">3. 设备节点要求</a></li>
+<li class="toctree-l1 current"><a class="current reference internal" href="#">4. 设备绑定</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="#binding-guidelines">4.1. 绑定指南</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#general-principles">4.1.1. 基本原则</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#miscellaneous-properties">4.1.2. 杂项属性</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#serial-devices">4.2. reg-shift 属性</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#serial-class-binding">4.2.1. 标签属性</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#national-semiconductor-16450-16550-compatible-uart-requirements">4.2.2. 串行类绑定</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#network-devices">4.3. 时钟频率属性</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="#network-class-binding">4.3.1. 时钟频率属性</a></li>
+<li class="toctree-l3"><a class="reference internal" href="#ethernet-specific-considerations">4.3.2. 网络设备</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="#power-isa-open-pic-interrupt-controllers">4.4. local-mac-address 属性</a></li>
+<li class="toctree-l2"><a class="reference internal" href="#simple-bus-compatible-value">4.5. local-mac-address 属性</a></li>
+</ul>
+</li>
+<li class="toctree-l1"><a class="reference internal" href="chapter5-flattened-format.html">5. 扁平化设备树（DTB）格式</a></li>
+<li class="toctree-l1"><a class="reference internal" href="chapter6-source-language.html">6. 设备树源文件（DTS）格式（版本 1）</a></li>
+</ul>
+
+<div class="relations">
+<h3>Related Topics</h3>
+<ul>
+  <li><a href="index.html">Documentation overview</a><ul>
+      <li>Previous: <a href="chapter3-devicenodes.html" title="上一章"><span class="section-number">3. </span>设备节点要求</a></li>
+      <li>Next: <a href="chapter5-flattened-format.html" title="下一章"><span class="section-number">5. </span>扁平化设备树（DTB）格式</a></li>
+  </ul></li>
+</ul>
+</div>
+<search id="searchbox" style="display: none" role="search">
+  <h3 id="searchlabel">快速搜索</h3>
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
+      <input type="submit" value="提交" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script>
+        </div>
+      </div>
+      <div class="clearer"></div>
+    </div>
+    <div class="footer">
+      &#169;2016,2017, devicetree.org.
+      
+      |
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.1.1</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
+      
+      |
+      <a href="_sources/chapter4-device-bindings.rst.txt"
+          rel="nofollow">Page source</a>
+    </div>
+
+    
+
+    
+  </body>
+</html>
